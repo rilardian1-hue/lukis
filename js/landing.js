@@ -2,6 +2,7 @@
 
 import { Store } from './store.js';
 import { refreshIcons, categoryIconName } from './icons.js';
+import { updateBookEngagementInCloud } from './firebase.js';
 
 export const LandingView = {
   filter: 'all',
@@ -324,6 +325,7 @@ export const LandingView = {
         if (book) {
           book.views = (book.views || 0) + 1;
           Store.save();
+          updateBookEngagementInCloud(book);
         }
         app.updateActiveBookPill();
         app.navigate('reader');
@@ -358,7 +360,7 @@ export const LandingView = {
     });
 
     container.querySelectorAll('.btn-card-like').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         if (!app.requireAuth('Masuk dengan Google untuk menyukai karya.')) return;
         const b = Store.books.find(x => x.id === btn.dataset.bookId);
         if (!b) return;
@@ -366,6 +368,7 @@ export const LandingView = {
         b.likes = Math.max(0, (b.likes || 0) + (b.likedByMe ? 1 : -1));
         Store.save();
         this.render(container, app);
+        await updateBookEngagementInCloud(b);
       });
     });
 

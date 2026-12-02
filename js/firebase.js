@@ -14,6 +14,8 @@ import {
   doc,
   getDoc,
   setDoc,
+  addDoc,
+  updateDoc,
   deleteDoc,
   getDocs,
   query,
@@ -146,5 +148,54 @@ export async function fetchMyBooksFromCloud(uid) {
   const q = query(collection(db, 'books'), where('ownerUid', '==', uid), limit(50));
   const snap = await getDocs(q);
   return snap.docs.map(d => ({ ...d.data(), id: d.id, isMine: true, fromCloud: true }));
+}
+
+export async function updateBookEngagementInCloud(book) {
+  if (!auth.currentUser || !book?.published) return;
+  try {
+    await updateDoc(doc(db, 'books', book.id), {
+      likes: Math.max(0, Number(book.likes || 0)),
+      views: Math.max(0, Number(book.views || 0)),
+      ratingSum: Math.max(0, Number(book.ratingSum || 0)),
+      ratingCount: Math.max(0, Number(book.ratingCount || 0))
+    });
+  } catch (err) {
+    console.warn('Engagement sync skipped:', err.message);
+  }
+}
+
+export async function addCommentToCloud(bookId, user, authorName, text) {
+  if (!user) throw new Error('Wajib login Google untuk berkomentar.');
+  const ref = await addDoc(collection(db, 'books', bookId, 'comments'), {
+    authorUid: user.uid,
+    author: String(authorName || user.displayName || 'Pembaca').slice(0, 80),
+    text: String(text || '').slice(0, 1000),
+    createdAt: serverTimestamp()
+  });
+  return ref.id;
+}
+
+export async function fetchCommentsFromCloud(bookId) {
+  try {
+    const q = query(collection(db, 'books', bookId, 'comments'), limit(50));
+    const snap = await getDocs(q);
+    return snap.docs.map(d => {
+      const data = d.data();
+      return {
+        id: d.id,
+        authorUid: data.authorUid || '',
+        author: data.author || 'Pembaca',
+        text: data.text || '',
+        date: data.createdAt?.toDate ? data.createdAt.toDate().toLocaleDateString('id-ID') : 'Baru saja'
+      };
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+export async function deleteCommentFromCloud(bookId, commentId) {
+  if (!auth.currentUser || !commentId) return;
+  await deleteDoc(doc(db, 'books', bookId, 'comments', commentId));
 }
 

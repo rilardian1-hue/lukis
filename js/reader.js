@@ -3,6 +3,7 @@
 import { Store, FONT_OPTIONS, PAPER_BG_OPTIONS, PAPER_LINE_OPTIONS, sanitizeHtml } from './store.js';
 import { refreshIcons } from './icons.js';
 import { renderPaperParticlesHtml } from './particles.js';
+import { updateBookEngagementInCloud, addCommentToCloud, fetchCommentsFromCloud, deleteCommentFromCloud } from './firebase.js';
 
 export const ReaderView = {
   spreadIndex: 0,
@@ -14,6 +15,7 @@ export const ReaderView = {
   flipDuration: 720,
   ttsRate: 1,
   hideControls: false,
+  loadedCommentsBookId: null,
 
   getSlots(book) {
     // Slot 0 = Cover Depan, followed by all book.pages
@@ -261,6 +263,17 @@ export const ReaderView = {
 
     refreshIcons(container);
     this.bindEvents(container, app, book, slots, maxSpread, bgObj, lineObj, fontObj);
+
+    if (book.published && this.loadedCommentsBookId !== book.id) {
+      this.loadedCommentsBookId = book.id;
+      fetchCommentsFromCloud(book.id).then(cloudComments => {
+        if (Array.isArray(cloudComments) && cloudComments.length > 0) {
+          book.comments = cloudComments;
+          Store.save();
+          this.render(container, app);
+        }
+      });
+    }
   },
 
   renderSlotContent(book, slot, fontObj) {
@@ -631,7 +644,7 @@ export const ReaderView = {
     }, { passive: true });
 
     container.querySelectorAll('[data-rate-star]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         if (!app.requireAuth('Masuk dengan Google untuk memberi rating bintang.')) return;
         const star = Number(btn.dataset.rateStar);
         book.ratingSum = (book.ratingSum || 0) + star;
@@ -640,14 +653,19 @@ export const ReaderView = {
         Store.save();
         app.toast(`Terima kasih! Anda memberi ${star} bintang (+5 XP).`);
         this.render(container, app);
+        await updateBookEngagementInCloud(book);
       });
     });
 
     container.querySelectorAll('[data-del-comment]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        book.comments.splice(Number(btn.dataset.delComment), 1);
+      btn.addEventListener('click', async () => {
+        const idx = Number(btn.dataset.delComment);
+        const removed = book.comments.splice(idx, 1)[0];
         Store.save();
         this.render(container, app);
+        if (removed?.id && book.published) {
+          try { await deleteCommentFromCloud(book.id, removed.id); } catch (_) {}
+        }
       });
     });
 
@@ -660,22 +678,31 @@ export const ReaderView = {
       }
     });
 
-    container.querySelector('#rd-btn-like')?.addEventListener('click', () => {
+    container.querySelector('#rd-btn-like')?.addEventListener('click', async () => {
       if (!app.requireAuth('Masuk dengan Google untuk menyukai karya.')) return;
       book.likedByMe = !book.likedByMe;
       book.likes = Math.max(0, (book.likes || 0) + (book.likedByMe ? 1 : -1));
       Store.save();
       this.render(container, app);
+      await updateBookEngagementInCloud(book);
     });
 
-    container.querySelector('#rd-comment-form')?.addEventListener('submit', (e) => {
+    container.querySelector('#rd-comment-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!app.requireAuth('Masuk dengan Google untuk menulis komentar.')) return;
       const name = container.querySelector('#rd-comment-name')?.value.trim();
       const text = container.querySelector('#rd-comment-text')?.value.trim();
       if (!name || !text) return;
       book.comments = book.comments || [];
-      book.comments.unshift({ author: name, text, date: 'Baru saja' });
+      let cloudId = null;
+      if (book.published) {
+        try {
+          cloudId = await addCommentToCloud(book.id, app.currentUser, name, text);
+        } catch (err) {
+          app.toast('Komentar tersimpan lokal, gagal ke Cloud: ' + err.message);
+        }
+      }
+      book.comments.unshift({ id: cloudId, authorUid: app.currentUser?.uid || '', author: name, text, date: 'Baru saja' });
       Store.addXP(10, 'Menulis ulasan pembaca');
       Store.save();
       app.toast('Komentar berhasil dikirim (+10 XP)');
