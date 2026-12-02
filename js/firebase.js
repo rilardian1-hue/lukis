@@ -12,6 +12,7 @@ import {
   getFirestore,
   collection,
   doc,
+  getDoc,
   setDoc,
   deleteDoc,
   getDocs,
@@ -83,6 +84,14 @@ export async function saveUserProfile(user) {
 
 export async function syncBookToCloud(book, user) {
   if (!user) throw new Error('Silakan login dengan Google terlebih dahulu.');
+  const bookRef = doc(db, 'books', book.id);
+  let existingData = null;
+  try {
+    const existing = await getDoc(bookRef);
+    if (existing.exists()) existingData = existing.data();
+  } catch (_) {}
+  const isNew = !existingData;
+
   const payload = {
     id: book.id,
     ownerUid: user.uid,
@@ -95,10 +104,10 @@ export async function syncBookToCloud(book, user) {
     published: Boolean(book.published),
     status: String(book.status || 'On-Going').slice(0, 30),
     tags: Array.isArray(book.tags) ? book.tags.slice(0, 10) : [],
-    likes: Number(book.likes || 0),
-    views: Number(book.views || 1),
-    ratingSum: Number(book.ratingSum || 0),
-    ratingCount: Number(book.ratingCount || 0),
+    likes: isNew ? 0 : Number(existingData?.likes ?? book.likes ?? 0),
+    views: isNew ? 1 : Number(existingData?.views ?? book.views ?? 1),
+    ratingSum: isNew ? 0 : Number(existingData?.ratingSum ?? book.ratingSum ?? 0),
+    ratingCount: isNew ? 0 : Number(existingData?.ratingCount ?? book.ratingCount ?? 0),
     fontFamily: book.fontFamily || 'Crimson Pro',
     fontSize: Number(book.fontSize || 17),
     lineHeight: Number(book.lineHeight || 1.75),
@@ -118,7 +127,7 @@ export async function syncBookToCloud(book, user) {
     updatedAt: serverTimestamp()
   };
 
-  await setDoc(doc(db, 'books', book.id), payload, { merge: true });
+  await setDoc(bookRef, payload, { merge: true });
 }
 
 export async function deleteBookFromCloud(bookId) {
