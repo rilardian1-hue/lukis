@@ -1,0 +1,295 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for the KertasLoka web application:
+//
+// Collection: users
+// Document ID: {userId} (matches Firebase Auth UID)
+// Fields:
+//   - uid: string (required, immutable, must equal userId & request.auth.uid)
+//   - displayName: string (optional, 0..80 chars)
+//   - photoURL: string (optional, 0..500 chars, empty or http(s) URL)
+//   - lastLoginAt: timestamp (optional)
+//
+// Collection: books
+// Document ID: {bookId}
+// Fields:
+//   - id: string (optional, 1..120 chars)
+//   - ownerUid: string (required, immutable, must equal request.auth.uid on create)
+//   - title: string (required, 1..200 chars)
+//   - author: string (required, 1..100 chars)
+//   - category: string (required, in ['Novel', 'Light Novel', 'Manga', 'Cerpen'])
+//   - genre: string (optional, 0..60 chars)
+//   - synopsis: string (optional, 0..1000 chars)
+//   - coverGradient: string (optional, 0..300 chars)
+//   - published: bool (required)
+//   - status: string (optional, 0..30 chars)
+//   - tags: list (optional, size <= 10)
+//   - likes: number (required, == 0 on create, >= 0 on update)
+//   - views: number (required, >= 0 && <= 1 on create, >= 0 on update)
+//   - ratingSum: number (optional, >= 0)
+//   - ratingCount: number (optional, >= 0)
+//   - fontFamily: string (optional, 0..60 chars)
+//   - fontSize: number (optional, 8..72)
+//   - lineHeight: number (optional, 1..4)
+//   - paperBg: string (optional, 0..30 chars)
+//   - paperLines: string (optional, 0..30 chars)
+//   - dropCap: bool (optional)
+//   - dropCapColor: string (optional, 0..30 chars)
+//   - contributors: map (optional, size <= 20)
+//   - pages: list (required, size <= 200)
+//   - updatedAt: timestamp (optional)
+//
+// Subcollection: books/{bookId}/comments
+// Document ID: {commentId}
+// Fields:
+//   - authorUid: string (required, immutable, must equal request.auth.uid on create)
+//   - author: string (required, 1..80 chars)
+//   - text: string (required, 1..1000 chars)
+//   - createdAt: timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate required string length
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    // Validate optional string (if present, must be string and within length)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Validate that a list is a list and enforces size limits
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields(['uid', 'displayName', 'photoURL', 'lastLoginAt']) &&
+        hasRequiredFields(['uid']) &&
+        data.uid is string &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        isValidOptionalString('displayName', 0, 80) &&
+        (!('photoURL' in data) || (
+          data.photoURL is string &&
+          data.photoURL.size() <= 500 &&
+          (data.photoURL == '' || isValidUrl(data.photoURL))
+        )) &&
+        (!('lastLoginAt' in data) || data.lastLoginAt is timestamp);
+    }
+
+    function isValidBook(data) {
+      return hasOnlyAllowedFields([
+          'id', 'ownerUid', 'title', 'author', 'category', 'genre',
+          'synopsis', 'coverGradient', 'published', 'status', 'tags',
+          'likes', 'views', 'ratingSum', 'ratingCount', 'fontFamily',
+          'fontSize', 'lineHeight', 'paperBg', 'paperLines', 'dropCap',
+          'dropCapColor', 'contributors', 'pages', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ownerUid', 'title', 'author', 'category',
+          'published', 'pages', 'likes', 'views'
+        ]) &&
+        data.ownerUid is string &&
+        data.ownerUid.size() > 0 &&
+        data.ownerUid.size() <= 128 &&
+        isValidOptionalString('id', 1, 120) &&
+        validStringLength('title', 1, 200) &&
+        validStringLength('author', 1, 100) &&
+        data.category is string &&
+        data.category in ['Novel', 'Light Novel', 'Manga', 'Cerpen'] &&
+        data.published is bool &&
+        isValidList(data.pages, 200) &&
+        data.likes is number && data.likes >= 0 &&
+        data.views is number && data.views >= 0 &&
+        (!('ratingSum' in data) || (data.ratingSum is number && data.ratingSum >= 0)) &&
+        (!('ratingCount' in data) || (data.ratingCount is number && data.ratingCount >= 0)) &&
+        isValidOptionalString('genre', 0, 60) &&
+        isValidOptionalString('synopsis', 0, 1000) &&
+        isValidOptionalString('coverGradient', 0, 300) &&
+        isValidOptionalString('status', 0, 30) &&
+        (!('tags' in data) || isValidList(data.tags, 10)) &&
+        isValidOptionalString('fontFamily', 0, 60) &&
+        (!('fontSize' in data) || (data.fontSize is number && data.fontSize >= 8 && data.fontSize <= 72)) &&
+        (!('lineHeight' in data) || (data.lineHeight is number && data.lineHeight >= 1 && data.lineHeight <= 4)) &&
+        isValidOptionalString('paperBg', 0, 30) &&
+        isValidOptionalString('paperLines', 0, 30) &&
+        (!('dropCap' in data) || data.dropCap is bool) &&
+        isValidOptionalString('dropCapColor', 0, 30) &&
+        (!('contributors' in data) || (data.contributors is map && data.contributors.size() <= 20)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidBookEngagementUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['likes', 'views', 'ratingSum', 'ratingCount']) &&
+        request.resource.data.likes is number &&
+        request.resource.data.likes >= 0 &&
+        request.resource.data.views is number &&
+        request.resource.data.views >= resource.data.views &&
+        (!('ratingSum' in request.resource.data) || (
+          request.resource.data.ratingSum is number &&
+          (!('ratingSum' in resource.data)
+            ? request.resource.data.ratingSum >= 0
+            : request.resource.data.ratingSum >= resource.data.ratingSum)
+        )) &&
+        (!('ratingCount' in request.resource.data) || (
+          request.resource.data.ratingCount is number &&
+          (!('ratingCount' in resource.data)
+            ? request.resource.data.ratingCount >= 0
+            : request.resource.data.ratingCount >= resource.data.ratingCount)
+        ));
+    }
+
+    function isValidComment(data) {
+      return hasOnlyAllowedFields(['authorUid', 'author', 'text', 'createdAt']) &&
+        hasRequiredFields(['authorUid', 'author', 'text']) &&
+        data.authorUid is string &&
+        data.authorUid == request.auth.uid &&
+        validStringLength('author', 1, 80) &&
+        validStringLength('text', 1, 1000) &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Default deny-all rule at the root
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // User profiles (strictly private to owner)
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, userId);
+      allow update: if isOwner(userId) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid']) &&
+        isValidUser(request.resource.data, userId);
+      allow delete: if isOwner(userId);
+    }
+
+    // Books collection
+    match /books/{bookId} {
+      allow read: if resource.data.published == true ||
+        (isAuthenticated() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isAuthenticated() &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        isValidBook(request.resource.data) &&
+        request.resource.data.likes == 0 &&
+        request.resource.data.views <= 1;
+
+      allow update: if isAuthenticated() &&
+        isValidBook(request.resource.data) &&
+        (
+          // Owner full update (ownerUid must remain immutable)
+          (resource.data.ownerUid == request.auth.uid &&
+           areImmutableFieldsUnchanged(['ownerUid'])) ||
+          // Authenticated reader engagement update on published books
+          (resource.data.published == true &&
+           isValidBookEngagementUpdate())
+        );
+
+      allow delete: if isAuthenticated() &&
+        resource.data.ownerUid == request.auth.uid;
+
+      // Comments subcollection
+      match /comments/{commentId} {
+        function parentBookExists() {
+          return exists(/databases/$(database)/documents/books/$(bookId));
+        }
+
+        function parentBook() {
+          return get(/databases/$(database)/documents/books/$(bookId)).data;
+        }
+
+        allow read: if parentBookExists() && (
+          parentBook().published == true ||
+          (isAuthenticated() && parentBook().ownerUid == request.auth.uid)
+        );
+
+        allow create: if isAuthenticated() &&
+          parentBookExists() &&
+          parentBook().published == true &&
+          isValidComment(request.resource.data);
+
+        allow update: if false;
+
+        allow delete: if isAuthenticated() && (
+          resource.data.authorUid == request.auth.uid ||
+          (parentBookExists() && parentBook().ownerUid == request.auth.uid)
+        );
+      }
+    }
+  }
+}

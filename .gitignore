@@ -1,0 +1,26 @@
+# Environment & Secrets (NEVER commit)
+.env
+.env.*
+*.pem
+*.key
+*service-account*.json
+*adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Local Databases (NEVER commit)
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+
+# Vercel & Firebase local caches
+.vercel
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Dependencies & OS files
+node_modules/
+.DS_Store
+Thumbs.db
