@@ -1,27 +1,29 @@
-# Environment & Secrets (NEVER commit)
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js build output
+.next/
+out/
+build/
+
+# Environment & Secrets (DILARANG KERAS MASUK GITHUB)
 .env
-.env.*
+.env*
+!.env.example
+serviceAccountKey.json
+*firebase-adminsdk*.json
 *.pem
 *.key
-*service-account*.json
-*adminsdk*.json
-google-services.json
-GoogleService-Info.plist
 
-# Local Databases (NEVER commit)
-*.db
-*.sqlite
-*.sqlite3
-*.sqlite3-journal
-
-# Vercel & Firebase local caches
+# Vercel & Firebase local state
 .vercel
 .firebase/
 firebase-debug.log
 firestore-debug.log
 
-# Dependencies & OS files
-node_modules/
+# OS & Logs
 .DS_Store
 Thumbs.db
-
+*.log
