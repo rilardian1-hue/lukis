@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <script>
-    try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem('kertas_ui_scheme') ?? 'light dark'; } catch (e) {}
+    try {
+      const s = localStorage.getItem('kertas_ui_scheme') ?? 'light dark';
+      document.querySelector('meta[name="color-scheme"]').content = s;
+      if (s === 'dark' || (s === 'light dark' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+    } catch (e) {}
   </script>
   <title>KertasLoka — Studio Penulisan Buku</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +18,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
-      darkMode: ['selector', ':root:has(> head > meta[name="color-scheme"][content="dark"])'],
+      darkMode: 'class',
       theme: { extend: { fontFamily: { sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'], serif: ['Crimson Pro', 'Lora', 'Georgia', 'serif'], mono: ['JetBrains Mono', 'monospace'] } } }
     }
   </script>

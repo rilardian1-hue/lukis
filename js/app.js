@@ -536,11 +536,18 @@ const App = {
     const meta = document.querySelector('meta[name="color-scheme"]');
     const btns = document.querySelectorAll('#ui-theme-selector .theme-opt-btn');
 
+    const syncDarkClass = () => {
+      const content = meta?.content || 'light dark';
+      const isDark = content === 'dark' || (content === 'light dark' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.classList.toggle('dark', isDark);
+    };
+
     const updateButtons = () => {
       let stored = null;
       try { stored = localStorage.getItem('kertas_ui_scheme'); } catch (_) {}
       const active = stored || 'system';
       btns.forEach(b => b.classList.toggle('active', b.dataset.scheme === active));
+      syncDarkClass();
     };
 
     btns.forEach(btn => {
@@ -555,6 +562,7 @@ const App = {
       });
     });
 
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncDarkClass);
     window.addEventListener('storage', (e) => {
       if (e.key === 'kertas_ui_scheme' && meta) {
         meta.content = e.newValue ?? 'light dark';

@@ -220,12 +220,12 @@ export function renderAppShell(pageKey) {
             <span id="topbar-word-goal-text">0 / 1000 kata</span>
           </span>
 
-          <button id="btn-pomodoro" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer" title="Timer Fokus Menulis 25 Menit">
+          <button id="btn-pomodoro" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer" title="Timer Fokus Menulis 25 Menit">
             <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
             <span id="pomodoro-display">25:00</span>
           </button>
 
-          <button id="btn-ambient-rain" type="button" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Suara Hujan Lembut (Ambient Menulis)">
+          <button id="btn-ambient-rain" type="button" class="hidden sm:inline-flex p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" title="Suara Hujan Lembut (Ambient Menulis)">
             <i data-lucide="cloud-rain" class="w-4 h-4"></i>
           </button>
 
@@ -234,7 +234,7 @@ export function renderAppShell(pageKey) {
             <span class="hidden sm:inline">Panduan</span>
           </button>
 
-          <button id="btn-shortcuts" type="button" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Pintasan Keyboard">
+          <button id="btn-shortcuts" type="button" class="hidden md:inline-flex p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800" title="Pintasan Keyboard">
             <i data-lucide="keyboard" class="w-4 h-4"></i>
           </button>
 

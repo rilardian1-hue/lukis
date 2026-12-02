@@ -112,9 +112,10 @@ export const Tutorial = {
       return;
     }
 
-    // Highlight target
+    // Highlight target (skip off-screen mobile sidebar)
     document.querySelectorAll('.tutorial-highlight').forEach(el => el.classList.remove('tutorial-highlight'));
-    const targetEl = document.querySelector(step.target);
+    const isMobileSidebar = window.innerWidth < 1024 && step.target === '#app-sidebar';
+    const targetEl = document.querySelector(isMobileSidebar ? '#btn-open-sidebar' : step.target);
     if (targetEl) {
       targetEl.classList.add('tutorial-highlight');
       targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
