@@ -3,6 +3,7 @@
 import { Store, FONT_OPTIONS, PAPER_BG_OPTIONS, PAPER_LINE_OPTIONS, COVER_GRADIENTS, sanitizeHtml } from './store.js';
 import { refreshIcons } from './icons.js';
 import { renderPaperParticlesHtml } from './particles.js';
+import { syncBookToCloud } from './firebase.js';
 
 export const EditorView = {
   activeTab: 'write', // 'write' | 'cover' | 'draw' | 'templates' | 'world' | 'credits'
@@ -709,11 +710,20 @@ export const EditorView = {
       app.toast(document.body.classList.contains('zen-mode') ? 'Mode Fokus aktif (Tekan Esc untuk keluar)' : 'Mode Fokus dimatikan');
     });
 
-    container.querySelector('#ed-btn-publish')?.addEventListener('click', () => {
+    container.querySelector('#ed-btn-publish')?.addEventListener('click', async () => {
       book.published = !book.published;
       book.updatedAt = new Date().toISOString();
       Store.save();
-      app.toast(book.published ? 'Buku berhasil diterbitkan ke Beranda Komunitas!' : 'Buku dikembalikan ke status Draf');
+      if (app.currentUser) {
+        try {
+          await syncBookToCloud(book, app.currentUser);
+          app.toast(book.published ? 'Buku diterbitkan ke Komunitas & Cloud Firestore!' : 'Buku dikembalikan ke Draf (disinkronkan ke Cloud)');
+        } catch (err) {
+          app.toast(book.published ? 'Diterbitkan di lokal, gagal sinkron Cloud: ' + err.message : 'Dikembalikan ke Draf');
+        }
+      } else {
+        app.toast(book.published ? 'Buku diterbitkan di lokal (Masuk Google untuk tampil ke semua orang)' : 'Buku dikembalikan ke status Draf');
+      }
       this.render(container, app);
     });
 
