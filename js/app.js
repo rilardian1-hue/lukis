@@ -774,8 +774,12 @@ const App = {
         if (merged.length > 0) {
           let changed = false;
           for (const cb of merged) {
-            if (!Store.books.some(b => b.id === cb.id)) {
-              Store.books.push(cb);
+            const idx = Store.books.findIndex(b => b.id === cb.id);
+            if (idx === -1) {
+              Store.books.unshift(cb);
+              changed = true;
+            } else if (!Store.isBookOwner(Store.books[idx], user)) {
+              Store.books[idx] = { ...Store.books[idx], ...cb };
               changed = true;
             }
           }
@@ -784,7 +788,9 @@ const App = {
             this.renderCurrentPage();
           }
         }
-      } catch (_) {}
+      } catch (err) {
+        console.warn('Cloud Firestore sync warning:', err);
+      }
     });
   },
 
