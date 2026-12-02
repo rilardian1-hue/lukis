@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import Sidebar from '@/components/layout/Sidebar';
 import Topbar from '@/components/layout/Topbar';
 import BookCard from '@/components/ui/BookCard';
@@ -93,18 +94,18 @@ export default function DashboardShell({ initialBooks }: { initialBooks: Book[] 
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
+              <Link
+                href="/editor"
                 className="rounded-md bg-amber-600 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-500 cursor-pointer"
               >
                 Buat Cerita Baru
-              </button>
-              <button
-                type="button"
+              </Link>
+              <Link
+                href="/reader"
                 className="rounded-md border border-white/20 px-5 py-2.5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/40 hover:bg-white/5 cursor-pointer"
               >
-                Masuk Welcome Studio
-              </button>
+                Mode Baca 3D
+              </Link>
             </div>
           </section>
 

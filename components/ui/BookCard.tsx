@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { ArrowRight, BookOpen, Eye, Star } from 'lucide-react';
 import type { Book } from '@/lib/types';
 
@@ -50,13 +51,13 @@ export default function BookCard({ book }: BookCardProps) {
             </span>
           </div>
 
-          <button
-            type="button"
+          <Link
+            href="/reader"
             className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-2.5 py-1 text-xs font-medium text-zinc-200 transition-colors hover:border-amber-500/60 hover:text-amber-400 cursor-pointer"
           >
             <span>Baca 3D</span>
             <ArrowRight className="h-3 w-3" />
-          </button>
+          </Link>
         </div>
       </div>
     </article>

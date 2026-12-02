@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   BookOpen,
   Compass,
@@ -20,12 +21,12 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS = [
-  { key: 'home', label: 'Halaman Utama', icon: Compass },
-  { key: 'welcome', label: 'Welcome Studio', icon: Sparkles },
-  { key: 'library', label: 'Karya & Buku', icon: Library },
-  { key: 'editor', label: 'Studio Penulisan', icon: PenTool },
-  { key: 'reader', label: 'Mode Baca 3D', icon: BookOpen },
-  { key: 'settings', label: 'Alat & Pengaturan', icon: Settings },
+  { key: 'home', label: 'Halaman Utama', icon: Compass, href: '/' },
+  { key: 'welcome', label: 'Welcome Studio', icon: Sparkles, href: '/' },
+  { key: 'library', label: 'Karya & Buku', icon: Library, href: '/' },
+  { key: 'editor', label: 'Studio Penulisan', icon: PenTool, href: '/editor' },
+  { key: 'reader', label: 'Mode Baca 3D', icon: BookOpen, href: '/reader' },
+  { key: 'settings', label: 'Alat & Pengaturan', icon: Settings, href: '/' },
 ];
 
 export default function Sidebar({
@@ -65,14 +66,14 @@ export default function Sidebar({
         </div>
 
         <div className="px-4 pb-5">
-          <button
-            type="button"
-            onClick={() => onSelectMenu?.('editor')}
+          <Link
+            href="/editor"
+            onClick={onClose}
             className="flex w-full items-center justify-center gap-2 rounded-md bg-amber-600 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-amber-500 cursor-pointer"
           >
             <Plus className="h-4 w-4 stroke-[2.2]" />
             <span>Buat Buku Baru</span>
-          </button>
+          </Link>
         </div>
 
         <nav className="flex-1 space-y-1 px-3">
@@ -80,9 +81,9 @@ export default function Sidebar({
             const Icon = item.icon;
             const isActive = activeMenu === item.key;
             return (
-              <button
+              <Link
                 key={item.key}
-                type="button"
+                href={item.href}
                 onClick={() => {
                   onSelectMenu?.(item.key);
                   onClose();
@@ -95,7 +96,7 @@ export default function Sidebar({
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
-              </button>
+              </Link>
             );
           })}
         </nav>
