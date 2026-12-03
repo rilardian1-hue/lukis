@@ -56,6 +56,10 @@ export interface Book {
   ownerUid: string;
   title: string;
   author: string;
+  publisher?: string;
+  isbn?: string;
+  edition?: string;
+  printYear?: string;
   category: BookCategory;
   genre: string;
   synopsis: string;

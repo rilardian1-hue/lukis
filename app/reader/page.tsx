@@ -36,6 +36,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { printBookAsRealBook } from '@/lib/bookPrint';
 import {
   FONT_OPTIONS,
   PAPER_BG_OPTIONS,
@@ -743,11 +744,15 @@ export default function ReaderPage() {
 
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              if (!printBookAsRealBook(book)) {
+                showToast('Izinkan popup browser untuk mencetak buku.');
+              }
+            }}
             className="hidden rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5 sm:inline-flex"
-            title="Cetak / PDF"
+            title="Cetak Buku Fisik / PDF"
           >
-            <Printer className="h-3.5 w-3.5" />
+            <Printer className="h-3.5 w-3.5 text-amber-500" />
           </button>
 
           <button

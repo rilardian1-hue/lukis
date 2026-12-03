@@ -91,6 +91,59 @@ export function getUserLevelInfo(xp: number) {
   return { level: 'Pemula', nextXp: 400 };
 }
 
+export interface ChangelogRelease {
+  id: string;
+  version: string;
+  title: string;
+  releasedAt: string; // ISO date
+  featureCount: number;
+  highlights: string[];
+}
+
+export const CHANGELOG_RELEASES: ChangelogRelease[] = [
+  {
+    id: 'rel_2026_12_03_major',
+    version: 'v2.4 — Edisi Cetak & Studio Pro',
+    title: 'Pembaruan Besar 30+ Fitur Studio, Reader 3D & Cetak Buku Nyata',
+    releasedAt: '2026-12-03T04:00:00Z',
+    featureCount: 30,
+    highlights: [
+      'Cetak Buku Fisik / PDF (Halaman Sampul, Judul Dalam, Hak Cipta/ISBN, Daftar Isi, Isi Bab, Tentang Penulis, & Sampul Belakang)',
+      'Auto-Lanjut Halaman Otomatis di Editor (batas 22 baris) & Mode Baca 3D tanpa scrollbar',
+      'Halaman /settings lengkap (Profil Penulis, Jadwal Rilis, Streak Harian, Preferensi, Backup JSON)',
+      'Kanvas Manga Pro (Kuas Bintang, Stempel Balon, Flip Horizontal, Filter Monochrome)',
+      'Alat Penulis (Author Note, Status Revisi, Footnote, Typewriter FX, Undo/Redo, Align, Lists, Ekspor HTML)',
+      'Mode Baca 3D (Auto-Resume, Highlights, Surprise Me, TTS Speed, Eye Care 20-20-20, Promo Copy)',
+    ],
+  },
+  {
+    id: 'rel_2026_12_03_minor',
+    version: 'v2.1 — Sinkronisasi Cloud',
+    title: 'Sinkronisasi Komentar, Rating & Like Realtime',
+    releasedAt: '2026-12-02T10:00:00Z',
+    featureCount: 8,
+    highlights: [
+      'Migrasi otomatis cerita lokal dari versi lama (v1 -> v2)',
+      'Sinkronisasi komentar pembaca, rating bintang, like & views ke Cloud Firestore',
+    ],
+  },
+];
+
+export function getActiveChangelogInfo(release: ChangelogRelease) {
+  const durationDays = release.featureCount >= 20 ? 14 : 7;
+  const startMs = new Date(release.releasedAt).getTime();
+  const endMs = startMs + durationDays * 24 * 60 * 60 * 1000;
+  const remainingMs = endMs - Date.now();
+  const isActive = remainingMs > 0;
+  const remainingDays = Math.max(0, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+  return {
+    durationDays,
+    isActive,
+    remainingDays,
+    isMajor: release.featureCount >= 20,
+  };
+}
+
 export const PAPER_BG_OPTIONS = [
   { id: 'white', label: 'Putih Bersih', bg: '#faf8f5', text: '#1c1917', border: '#e7e5e4', dark: false },
   { id: 'sepia', label: 'Krem Sepia', bg: '#f4ecd8', text: '#2c2219', border: '#dfd1b4', dark: false },

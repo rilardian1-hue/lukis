@@ -2,8 +2,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Coins, Menu, Search } from 'lucide-react';
+import { Bell, Coins, Menu, Search, Sparkles } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { CHANGELOG_RELEASES, getActiveChangelogInfo } from '@/lib/store';
 
 interface TopbarProps {
   onOpenMenu: () => void;
@@ -20,11 +21,13 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
     setSearchQuery,
     loginWithGoogle,
     markNotificationsRead,
+    openChangelogModal,
   } = useKertasLoka();
 
   const [notifOpen, setNotifOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const unreadCount = profile.notifications.filter((n) => !n.read).length;
+  const activeReleases = CHANGELOG_RELEASES.filter((r) => getActiveChangelogInfo(r).isActive);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -82,6 +85,19 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
           <Coins className="h-3.5 w-3.5" />
           <span className="font-medium">{profile.coins}</span>
         </div>
+
+        <button
+          type="button"
+          onClick={openChangelogModal}
+          className="relative inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#121212] px-2.5 py-1.5 text-xs text-zinc-200 hover:border-amber-500/40 hover:text-amber-400"
+          title="Lihat Update Terbaru"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+          <span className="hidden md:inline">Update</span>
+          {activeReleases.length > 0 && (
+            <span className="h-2 w-2 rounded-full bg-amber-500" />
+          )}
+        </button>
 
         <button
           type="button"

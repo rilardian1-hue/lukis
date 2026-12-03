@@ -53,6 +53,7 @@ import {
 import { RichCanvasStudio } from '@/components/editor/RichCanvasStudio';
 import { WriterToolkitModal } from '@/components/editor/WriterToolkitModal';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { printBookAsRealBook } from '@/lib/bookPrint';
 import {
   estimateVisualLines,
   isPageOverflowing,
@@ -639,11 +640,16 @@ export default function EditorPage() {
 
             <button
               type="button"
-              onClick={() => window.print()}
-              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
-              title="Cetak / Simpan PDF"
+              onClick={() => {
+                if (!printBookAsRealBook(book)) {
+                  showToast('Izinkan popup browser untuk membuka pratinjau cetak buku.');
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              title="Cetak Buku Fisik / Simpan PDF (A5)"
             >
-              <Printer className="h-3.5 w-3.5" />
+              <Printer className="h-3.5 w-3.5 text-amber-500" />
+              <span className="hidden md:inline">Cetak Buku</span>
             </button>
 
             <button
@@ -1378,6 +1384,46 @@ export default function EditorPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Penerbit</label>
+                <input
+                  type="text"
+                  value={book.publisher || ''}
+                  onChange={(e) => updateBook({ ...book, publisher: e.target.value })}
+                  placeholder="Penerbit KertasLoka"
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">ISBN (Opsional)</label>
+                <input
+                  type="text"
+                  value={book.isbn || ''}
+                  onChange={(e) => updateBook({ ...book, isbn: e.target.value })}
+                  placeholder="978-602-xxxxx-x-x"
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Tahun Terbit</label>
+                <input
+                  type="text"
+                  value={book.printYear || ''}
+                  onChange={(e) => updateBook({ ...book, printYear: e.target.value })}
+                  placeholder="2026"
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Cetakan / Edisi</label>
+                <input
+                  type="text"
+                  value={book.edition || ''}
+                  onChange={(e) => updateBook({ ...book, edition: e.target.value })}
+                  placeholder="Cetakan Pertama"
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                />
+              </div>
               <div>
                 <label className="mb-1 block text-xs text-zinc-400">Ilustrator</label>
                 <input

@@ -80,6 +80,9 @@ interface KertasLokaContextValue {
   isStatsModalOpen: boolean;
   openStatsModal: () => void;
   closeStatsModal: () => void;
+  isChangelogModalOpen: boolean;
+  openChangelogModal: () => void;
+  closeChangelogModal: () => void;
   dashboardTab: DashboardTab;
   setDashboardTab: (tab: DashboardTab) => void;
   editorTab: EditorTab;
@@ -144,6 +147,7 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   const [defaultCreateCategory, setDefaultCreateCategory] = useState<BookCategory>('Novel');
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
+  const [isChangelogModalOpen, setIsChangelogModalOpen] = useState(false);
   const [dashboardTab, setDashboardTab] = useState<DashboardTab>('Semua Karya');
   const [editorTab, setEditorTab] = useState<EditorTab>('naskah');
   const [editorCanvasTrigger, setEditorCanvasTrigger] = useState(0);
@@ -318,6 +322,8 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   const closeSettingsModal = useCallback(() => setIsSettingsModalOpen(false), []);
   const openStatsModal = useCallback(() => setIsStatsModalOpen(true), []);
   const closeStatsModal = useCallback(() => setIsStatsModalOpen(false), []);
+  const openChangelogModal = useCallback(() => setIsChangelogModalOpen(true), []);
+  const closeChangelogModal = useCallback(() => setIsChangelogModalOpen(false), []);
 
   const createBook = useCallback(
     async (input: CreateBookInput) => {
@@ -714,6 +720,9 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     isStatsModalOpen,
     openStatsModal,
     closeStatsModal,
+    isChangelogModalOpen,
+    openChangelogModal,
+    closeChangelogModal,
     dashboardTab,
     setDashboardTab,
     editorTab,

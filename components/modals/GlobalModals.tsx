@@ -1,9 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Award, BookPlus, Check, Download, Settings2, Upload, X } from 'lucide-react';
+import { Award, BookPlus, Check, Download, Settings2, Sparkles, Upload, X } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
-import { COVER_GRADIENTS, getUserLevelInfo } from '@/lib/store';
+import {
+  CHANGELOG_RELEASES,
+  COVER_GRADIENTS,
+  getActiveChangelogInfo,
+  getUserLevelInfo,
+} from '@/lib/store';
 import type { BookCategory } from '@/lib/types';
 
 export function GlobalModals() {
@@ -16,6 +21,8 @@ export function GlobalModals() {
     closeSettingsModal,
     isStatsModalOpen,
     closeStatsModal,
+    isChangelogModalOpen,
+    closeChangelogModal,
     settings,
     updateSettings,
     exportLibraryJson,
@@ -463,6 +470,70 @@ export function GlobalModals() {
               <button
                 type="button"
                 onClick={closeStatsModal}
+                className="rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isChangelogModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-white/10 bg-[#1A1A1A] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 text-amber-500">
+                <Sparkles className="h-5 w-5" />
+                <h2 className="font-serif text-xl font-semibold text-zinc-100">
+                  Update Terbaru KertasLoka
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeChangelogModal}
+                className="rounded-md p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4 text-xs">
+              {CHANGELOG_RELEASES.map((rel) => {
+                const info = getActiveChangelogInfo(rel);
+                return (
+                  <div
+                    key={rel.id}
+                    className={`rounded-md border p-4 ${
+                      info.isActive
+                        ? 'border-amber-500/35 bg-[#121212]'
+                        : 'border-white/5 bg-[#121212] opacity-70'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-amber-400">{rel.version}</span>
+                      <span className="rounded bg-white/5 px-2 py-0.5 text-[10px] text-zinc-300">
+                        {info.isMajor ? 'Update Besar (2 Minggu)' : 'Update Reguler (1 Minggu)'} ·{' '}
+                        {info.isActive ? `Aktif ${info.remainingDays} hari lagi` : 'Selesai'}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-serif text-sm font-semibold text-zinc-100">
+                      {rel.title}
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-4 text-zinc-300">
+                      {rel.highlights.map((h) => (
+                        <li key={h}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={closeChangelogModal}
                 className="rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
               >
                 Tutup
