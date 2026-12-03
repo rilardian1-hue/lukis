@@ -1,17 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Award,
   BookOpen,
+  BookText,
+  Bookmark,
+  Brush,
+  ChevronDown,
   Compass,
-  FolderKanban,
+  Edit3,
+  Feather,
+  FileText,
+  FolderOpen,
+  Globe2,
+  Image as ImageIcon,
+  Library,
   LogIn,
   LogOut,
+  Palette,
+  PanelsTopLeft,
   PenTool,
   Plus,
   Settings,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -30,31 +44,27 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     activeBookId,
     openCreateModal,
     openSettingsModal,
+    openStatsModal,
     loginWithGoogle,
     logoutGoogle,
   } = useKertasLoka();
 
-  const navItems = [
-    { label: 'Halaman Utama', href: '/', icon: Compass },
-    { label: 'Welcome Studio', href: '/welcome', icon: Sparkles },
-    { label: 'Karya & Buku', href: '/?tab=mine', icon: FolderKanban },
-    {
-      label: 'Studio Penulisan',
-      href: activeBookId ? `/editor?bookId=${encodeURIComponent(activeBookId)}` : '/editor',
-      icon: PenTool,
-    },
-    {
-      label: 'Mode Baca 3D',
-      href: activeBookId ? `/reader?bookId=${encodeURIComponent(activeBookId)}` : '/reader',
-      icon: BookOpen,
-    },
-  ];
+  const [openGroups, setOpenGroups] = useState<{
+    books: boolean;
+    editor: boolean;
+    tools: boolean;
+  }>({
+    books: true,
+    editor: true,
+    tools: false,
+  });
 
-  const isItemActive = (href: string) => {
-    const clean = href.split('?')[0];
-    if (clean === '/') return pathname === '/' && !href.includes('tab=mine');
-    return pathname.startsWith(clean);
+  const toggleGroup = (key: 'books' | 'editor' | 'tools') => {
+    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
   };
+
+  const editorBase = activeBookId ? `/editor?bookId=${encodeURIComponent(activeBookId)}` : '/editor';
+  const editorJoin = activeBookId ? '&' : '?';
 
   return (
     <>
@@ -101,38 +111,174 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = isItemActive(item.href);
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={onClose}
-                className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition ${
-                  active
-                    ? 'bg-white/10 font-medium text-amber-400'
-                    : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              openSettingsModal();
-            }}
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2 text-sm">
+          <Link
+            href="/"
+            onClick={onClose}
+            className={`flex items-center gap-3 rounded-md px-3 py-2 transition ${
+              pathname === '/'
+                ? 'bg-white/10 font-medium text-amber-400'
+                : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+            }`}
           >
-            <Settings className="h-4 w-4 shrink-0" />
-            <span>Alat &amp; Pengaturan</span>
-          </button>
+            <Compass className="h-4 w-4 shrink-0" />
+            <span>Halaman Utama</span>
+          </Link>
+
+          <Link
+            href="/welcome"
+            onClick={onClose}
+            className={`flex items-center gap-3 rounded-md px-3 py-2 transition ${
+              pathname.startsWith('/welcome')
+                ? 'bg-white/10 font-medium text-amber-400'
+                : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+            }`}
+          >
+            <Sparkles className="h-4 w-4 shrink-0" />
+            <span>Welcome Studio</span>
+          </Link>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => toggleGroup('books')}
+              className="flex w-full items-center justify-between rounded-md px-3 py-2 text-zinc-300 transition hover:bg-white/5"
+            >
+              <span className="flex items-center gap-3">
+                <Library className="h-4 w-4 shrink-0 text-amber-500" />
+                <span>Karya &amp; Buku</span>
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${
+                  openGroups.books ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {openGroups.books && (
+              <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
+                {[
+                  { label: 'Semua Buku Saya', href: '/?tab=mine', icon: FolderOpen },
+                  { label: 'Novel', href: '/?tab=Novel', icon: BookText },
+                  { label: 'Light Novel', href: '/?tab=Light+Novel', icon: Feather },
+                  { label: 'Manga & Komik', href: '/?tab=Manga', icon: PanelsTopLeft },
+                  { label: 'Cerpen', href: '/?tab=Cerpen', icon: FileText },
+                  { label: 'Tersimpan', href: '/?tab=bookmarks', icon: Bookmark },
+                ].map((sub) => {
+                  const SubIcon = sub.icon;
+                  return (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      onClick={onClose}
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                    >
+                      <SubIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{sub.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => toggleGroup('editor')}
+              className="flex w-full items-center justify-between rounded-md px-3 py-2 text-zinc-300 transition hover:bg-white/5"
+            >
+              <span className="flex items-center gap-3">
+                <PenTool className="h-4 w-4 shrink-0 text-amber-500" />
+                <span>Studio Penulisan</span>
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${
+                  openGroups.editor ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {openGroups.editor && (
+              <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
+                {[
+                  { label: 'Tulis Halaman', href: `${editorBase}${editorJoin}tab=naskah`, icon: Edit3 },
+                  { label: 'Kertas & Gaya', href: `${editorBase}${editorJoin}tab=kertas`, icon: Palette },
+                  { label: 'Sampul / Cover Book', href: `${editorBase}${editorJoin}tab=sampul`, icon: ImageIcon },
+                  { label: 'Kanvas Gambar & Eraser', href: `${editorBase}${editorJoin}tab=naskah&openCanvas=1`, icon: Brush },
+                  { label: 'Tokoh & Dunia', href: `${editorBase}${editorJoin}tab=dunia`, icon: Globe2 },
+                ].map((sub) => {
+                  const SubIcon = sub.icon;
+                  return (
+                    <Link
+                      key={sub.label}
+                      href={sub.href}
+                      onClick={onClose}
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                    >
+                      <SubIcon className="h-3.5 w-3.5 shrink-0" />
+                      <span>{sub.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <Link
+            href={activeBookId ? `/reader?bookId=${encodeURIComponent(activeBookId)}` : '/reader'}
+            onClick={onClose}
+            className={`flex items-center gap-3 rounded-md px-3 py-2 transition ${
+              pathname.startsWith('/reader')
+                ? 'bg-white/10 font-medium text-amber-400'
+                : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-100'
+            }`}
+          >
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span>Mode Baca 3D</span>
+          </Link>
+
+          <div>
+            <button
+              type="button"
+              onClick={() => toggleGroup('tools')}
+              className="flex w-full items-center justify-between rounded-md px-3 py-2 text-zinc-300 transition hover:bg-white/5"
+            >
+              <span className="flex items-center gap-3">
+                <Settings className="h-4 w-4 shrink-0 text-amber-500" />
+                <span>Alat &amp; Pengaturan</span>
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 text-zinc-500 transition-transform ${
+                  openGroups.tools ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {openGroups.tools && (
+              <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openStatsModal();
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                >
+                  <Award className="h-3.5 w-3.5 shrink-0" />
+                  <span>Statistik &amp; Lencana</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openSettingsModal();
+                  }}
+                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+                  <span>Pengaturan &amp; Backup</span>
+                </button>
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="border-t border-white/5 p-3">

@@ -94,6 +94,13 @@ export default function EditorPage() {
     if (id && books.some((b) => b.id === id)) {
       setActiveBookId(id);
     }
+    const tab = params.get('tab');
+    if (tab === 'naskah' || tab === 'kertas' || tab === 'sampul' || tab === 'dunia') {
+      setActiveTab(tab);
+    }
+    if (params.get('openCanvas') === '1') {
+      setCanvasOpen(true);
+    }
   }, [books, setActiveBookId]);
 
   const book: Book | null = activeBook;

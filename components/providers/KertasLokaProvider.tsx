@@ -62,6 +62,9 @@ interface KertasLokaContextValue {
   isSettingsModalOpen: boolean;
   openSettingsModal: () => void;
   closeSettingsModal: () => void;
+  isStatsModalOpen: boolean;
+  openStatsModal: () => void;
+  closeStatsModal: () => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
   loginWithGoogle: () => Promise<void>;
@@ -114,6 +117,7 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [defaultCreateCategory, setDefaultCreateCategory] = useState<BookCategory>('Novel');
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -265,6 +269,8 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   const closeCreateModal = useCallback(() => setIsCreateModalOpen(false), []);
   const openSettingsModal = useCallback(() => setIsSettingsModalOpen(true), []);
   const closeSettingsModal = useCallback(() => setIsSettingsModalOpen(false), []);
+  const openStatsModal = useCallback(() => setIsStatsModalOpen(true), []);
+  const closeStatsModal = useCallback(() => setIsStatsModalOpen(false), []);
 
   const createBook = useCallback(
     async (input: CreateBookInput) => {
@@ -657,6 +663,9 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     isSettingsModalOpen,
     openSettingsModal,
     closeSettingsModal,
+    isStatsModalOpen,
+    openStatsModal,
+    closeStatsModal,
     toastMessage,
     showToast,
     loginWithGoogle,

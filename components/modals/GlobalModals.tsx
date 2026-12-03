@@ -14,12 +14,15 @@ export function GlobalModals() {
     createBook,
     isSettingsModalOpen,
     closeSettingsModal,
+    isStatsModalOpen,
+    closeStatsModal,
     settings,
     updateSettings,
     exportLibraryJson,
     importLibraryJson,
     profile,
     books,
+    totalAuthorWords,
     toastMessage,
   } = useKertasLoka();
   const levelInfo = getUserLevelInfo(profile.xp);
@@ -328,6 +331,99 @@ export function GlobalModals() {
               <button
                 type="button"
                 onClick={closeSettingsModal}
+                className="rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isStatsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-white/10 bg-[#1A1A1A] p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2 text-amber-500">
+                <Award className="h-5 w-5" />
+                <h2 className="font-serif text-xl font-semibold text-zinc-100">
+                  Statistik, Level &amp; Lencana
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={closeStatsModal}
+                className="rounded-md p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4 text-xs">
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="rounded-md border border-white/10 bg-[#121212] p-3">
+                  <p className="text-lg font-bold text-amber-400">{totalAuthorWords}</p>
+                  <p className="text-zinc-400">Total Kata</p>
+                </div>
+                <div className="rounded-md border border-white/10 bg-[#121212] p-3">
+                  <p className="text-lg font-bold text-zinc-100">{books.length}</p>
+                  <p className="text-zinc-400">Total Buku</p>
+                </div>
+                <div className="rounded-md border border-white/10 bg-[#121212] p-3">
+                  <p className="text-lg font-bold text-amber-400">{levelInfo.level}</p>
+                  <p className="text-zinc-400">{profile.xp} XP</p>
+                </div>
+              </div>
+
+              <div className="rounded-md border border-white/10 bg-[#121212] p-3.5">
+                <p className="mb-2 font-semibold text-zinc-200">Distribusi Format Karya</p>
+                {(['Novel', 'Light Novel', 'Manga', 'Cerpen'] as const).map((cat) => {
+                  const count = books.filter((b) => b.category === cat).length;
+                  const pct = books.length ? Math.round((count / books.length) * 100) : 0;
+                  return (
+                    <div key={cat} className="mb-2 last:mb-0">
+                      <div className="mb-1 flex justify-between text-[11px] text-zinc-400">
+                        <span>{cat}</span>
+                        <span>
+                          {count} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded bg-white/10">
+                        <div className="h-full bg-amber-500" style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-md border border-white/10 bg-[#121212] p-3.5">
+                <p className="mb-2 font-semibold text-zinc-200">Lencana Pencapaian</p>
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  {[
+                    { name: 'Pena Pertama', unlocked: books.some((b) => b.isMine) },
+                    { name: 'Penulis 500 Kata', unlocked: totalAuthorWords >= 500 },
+                    { name: 'Penerbit Komunitas', unlocked: books.some((b) => b.isMine && b.published) },
+                    { name: 'Kolektor Bacaan', unlocked: profile.bookmarkedBookIds.length >= 1 },
+                  ].map((badge) => (
+                    <div
+                      key={badge.name}
+                      className={`rounded border px-2.5 py-2 ${
+                        badge.unlocked
+                          ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+                          : 'border-white/5 bg-[#1A1A1A] text-zinc-500'
+                      }`}
+                    >
+                      {badge.name}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={closeStatsModal}
                 className="rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
               >
                 Tutup

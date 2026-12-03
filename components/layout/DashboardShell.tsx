@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { Flame } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BookCard } from '@/components/ui/BookCard';
@@ -42,10 +43,18 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('tab') === 'mine') {
-      setActiveTab('Buku Saya');
-    }
+    const syncTabFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get('tab');
+      if (tab === 'mine') setActiveTab('Buku Saya');
+      else if (tab === 'bookmarks') setActiveTab('Tersimpan');
+      else if (tab === 'Novel' || tab === 'Light Novel' || tab === 'Manga' || tab === 'Cerpen') {
+        setActiveTab(tab);
+      }
+    };
+    syncTabFromUrl();
+    window.addEventListener('popstate', syncTabFromUrl);
+    return () => window.removeEventListener('popstate', syncTabFromUrl);
   }, []);
 
   const books = contextBooks.length > 0 ? contextBooks : initialBooks;
@@ -90,6 +99,14 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
 
   const totalPublished = books.filter((b) => b.published).length;
   const totalViews = books.reduce((sum, b) => sum + (b.views || 0), 0);
+  const trendingBooks = useMemo(
+    () =>
+      [...books]
+        .filter((b) => b.published)
+        .sort((a, b) => b.views + b.likes * 5 - (a.views + a.likes * 5))
+        .slice(0, 3),
+    [books]
+  );
 
   return (
     <div className="min-h-screen bg-[#121212] text-zinc-100">
@@ -133,6 +150,36 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
               </Link>
             </div>
           </section>
+
+          {trendingBooks.length > 0 && (
+            <section className="mb-8">
+              <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500">
+                <Flame className="h-4 w-4" />
+                <span>Peringkat Karya Populer (Top Trending)</span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {trendingBooks.map((tb, idx) => (
+                  <Link
+                    key={tb.id}
+                    href={`/reader?bookId=${encodeURIComponent(tb.id)}`}
+                    className="flex items-center gap-3 rounded-lg border border-white/5 bg-[#1A1A1A] p-3 transition hover:border-amber-500/35"
+                  >
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-500/15 font-serif text-sm font-bold text-amber-400">
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-serif text-sm font-semibold text-zinc-100">
+                        {tb.title}
+                      </p>
+                      <p className="truncate text-[11px] text-zinc-400">
+                        {tb.author} · {tb.views.toLocaleString('id-ID')} dibaca · {tb.likes} suka
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="mb-6 flex flex-col justify-between gap-4 border-b border-white/5 pb-3 sm:flex-row sm:items-center">
             <div className="flex items-center gap-5 overflow-x-auto pb-1 sm:pb-0">
