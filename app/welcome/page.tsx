@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Feather, Layers, PenTool, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Feather, Layers, PenTool, Plus, RefreshCw, Sparkles } from 'lucide-react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { DAILY_QUOTES } from '@/lib/store';
 import type { BookCategory } from '@/lib/types';
 
 const QUICK_FORMATS: Array<{
@@ -38,6 +39,7 @@ const QUICK_FORMATS: Array<{
 export default function WelcomeStudioPage() {
   const { books, user, openCreateModal, setActiveBookId } = useKertasLoka();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [quoteIdx, setQuoteIdx] = useState(0);
 
   const recentDrafts = books
     .filter((b) => b.isMine || (user && b.ownerUid === user.uid))
@@ -66,6 +68,18 @@ export default function WelcomeStudioPage() {
                 Pilih format karya untuk memulai naskah baru dengan struktur buku otomatis,
                 atau lanjutkan draf terakhir Anda langsung ke Studio Penulisan.
               </p>
+
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-white/10 bg-[#1A1A1A] px-3.5 py-2.5 text-xs italic text-zinc-300">
+                <span>&ldquo;{DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length]}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={() => setQuoteIdx((i) => i + 1)}
+                  className="shrink-0 rounded p-1 text-zinc-400 hover:bg-white/5 hover:text-amber-400"
+                  title="Kutipan Motivasi Lainnya"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                </button>
+              </div>
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <button

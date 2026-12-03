@@ -8,6 +8,8 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   CloudRain,
   Columns2,
   CopyPlus,
@@ -389,6 +391,18 @@ export default function ReaderPage() {
     }
   };
 
+  const handleCopyPromo = async () => {
+    if (!book) return;
+    const url = `${window.location.origin}/reader?bookId=${encodeURIComponent(book.id)}`;
+    const promo = `Baca "${book.title}" oleh ${book.author} (${book.category} · ${book.genre}) di KertasLoka!\n\n"${book.synopsis}"\n\nBaca sekarang: ${url}`;
+    try {
+      await navigator.clipboard.writeText(promo);
+      showToast('Teks promosi & sinopsis berhasil disalin.');
+    } catch {
+      showToast(promo);
+    }
+  };
+
   const handleRemix = async () => {
     if (!book) return;
     await createBook({
@@ -720,6 +734,15 @@ export default function ReaderPage() {
 
           <button
             type="button"
+            onClick={handleCopyPromo}
+            className="hidden rounded-md border border-white/10 px-2 py-1.5 text-[11px] text-zinc-300 hover:bg-white/5 lg:inline-flex"
+            title="Salin Ringkasan Promosi Buku"
+          >
+            Promo
+          </button>
+
+          <button
+            type="button"
             onClick={() => window.print()}
             className="hidden rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5 sm:inline-flex"
             title="Cetak / PDF"
@@ -864,16 +887,27 @@ export default function ReaderPage() {
           </div>
         </div>
 
-        <div className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-[#1A1A1A] px-4 py-3">
-          <button
-            type="button"
-            disabled={safeSpread === 0}
-            onClick={() => goToSpread(safeSpread - 1)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3.5 py-2 text-xs font-medium text-zinc-200 hover:bg-white/5 disabled:opacity-40"
-          >
-            <ChevronLeft className="h-4 w-4" />
-            Halaman Sebelumnya
-          </button>
+        <div className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-[#1A1A1A] px-4 py-3">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safeSpread === 0}
+              onClick={() => goToSpread(0)}
+              className="rounded-md border border-white/15 p-2 text-zinc-300 hover:bg-white/5 disabled:opacity-40"
+              title="Halaman Pertama"
+            >
+              <ChevronsLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              disabled={safeSpread === 0}
+              onClick={() => goToSpread(safeSpread - 1)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/5 disabled:opacity-40"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Sebelumnya
+            </button>
+          </div>
 
           <div className="flex flex-1 items-center gap-3 px-2">
             <input
@@ -889,15 +923,26 @@ export default function ReaderPage() {
             </span>
           </div>
 
-          <button
-            type="button"
-            disabled={safeSpread >= maxIndex}
-            onClick={() => goToSpread(safeSpread + 1)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
-          >
-            Halaman Berikutnya
-            <ChevronRight className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={safeSpread >= maxIndex}
+              onClick={() => goToSpread(safeSpread + 1)}
+              className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 disabled:opacity-40"
+            >
+              Berikutnya
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              disabled={safeSpread >= maxIndex}
+              onClick={() => goToSpread(maxIndex)}
+              className="rounded-md border border-white/15 p-2 text-zinc-300 hover:bg-white/5 disabled:opacity-40"
+              title="Halaman Terakhir"
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <section className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-[#1A1A1A] p-4">

@@ -5,6 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
+  AlignCenter,
+  AlignJustify,
+  AlignLeft,
+  AlignRight,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
@@ -16,11 +20,14 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  FileCode2,
   FilePlus2,
   Globe,
   ImagePlus,
   Italic,
   Keyboard,
+  List,
+  ListOrdered,
   Lock,
   MapPin,
   Maximize2,
@@ -30,6 +37,7 @@ import {
   Plus,
   Printer,
   Quote,
+  Redo2,
   Search,
   Send,
   Sparkles,
@@ -37,6 +45,7 @@ import {
   Superscript,
   Trash2,
   Underline,
+  Undo2,
   Unlock,
   Users,
   Wand2,
@@ -495,6 +504,20 @@ export default function EditorPage() {
     showToast('Naskah Teks (.txt) berhasil diunduh.');
   };
 
+  const handleExportHtml = () => {
+    const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${book.title}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:40px auto;line-height:1.8;color:#1c1917;padding:0 20px}h1,h2{font-family:Georgia,serif}article{margin-bottom:40px;border-bottom:1px solid #e7e5e4;padding-bottom:24px}</style></head><body><h1>${book.title}</h1><p><em>Oleh ${book.author} · ${book.category} (${book.genre})</em></p><hr/>${pages
+      .map((p) => `<article><h2>${p.label}. ${p.title}</h2>${p.content}</article>`)
+      .join('')}</body></html>`;
+    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Buku HTML siap cetak (.html) berhasil diunduh.');
+  };
+
   const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -602,6 +625,16 @@ export default function EditorPage() {
               title="Ekspor ke Teks Polos (.txt)"
             >
               .TXT
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportHtml}
+              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
+              title="Ekspor Buku Siap Cetak (.html)"
+            >
+              <FileCode2 className="h-3.5 w-3.5" />
+              .HTML
             </button>
 
             <button
@@ -856,6 +889,25 @@ export default function EditorPage() {
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('undo')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Undo"
+              >
+                <Undo2 className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('redo')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Redo"
+              >
+                <Redo2 className="h-3.5 w-3.5" />
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-white/10" />
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('bold')}
                 className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
                 title="Tebal (Bold)"
@@ -888,6 +940,61 @@ export default function EditorPage() {
                 title="Kutipan (Blockquote)"
               >
                 <Quote className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('insertUnorderedList')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Daftar Poin"
+              >
+                <List className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('insertOrderedList')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Daftar Angka"
+              >
+                <ListOrdered className="h-3.5 w-3.5" />
+              </button>
+              <span className="mx-0.5 h-4 w-px bg-white/10" />
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('justifyLeft')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Rata Kiri"
+              >
+                <AlignLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('justifyCenter')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Rata Tengah"
+              >
+                <AlignCenter className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('justifyRight')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Rata Kanan"
+              >
+                <AlignRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => execFormat('justifyFull')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Rata Kanan-Kiri (Justify)"
+              >
+                <AlignJustify className="h-3.5 w-3.5" />
               </button>
               <button
                 type="button"
@@ -1170,6 +1277,38 @@ export default function EditorPage() {
                     A+
                   </button>
                 </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Spasi Baris ({book.lineHeight || 1.75})
+                </label>
+                <div className="flex items-center gap-2">
+                  {[1.5, 1.75, 2.0].map((lh) => (
+                    <button
+                      key={lh}
+                      type="button"
+                      onClick={() => updateBook({ ...book, lineHeight: lh })}
+                      className={`rounded border px-3 py-1.5 text-xs ${
+                        (book.lineHeight || 1.75) === lh
+                          ? 'border-amber-500 bg-amber-500/15 text-amber-400'
+                          : 'border-white/10 bg-[#121212] text-zinc-300'
+                      }`}
+                    >
+                      {lh}x
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="flex items-end">
+                <label className="flex w-full cursor-pointer items-center justify-between rounded border border-white/10 bg-[#121212] px-3 py-2 text-xs text-zinc-200">
+                  <span>Huruf Awal Besar (Drop Cap)</span>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(book.dropCap)}
+                    onChange={(e) => updateBook({ ...book, dropCap: e.target.checked })}
+                    className="h-4 w-4 accent-amber-500"
+                  />
+                </label>
               </div>
             </div>
           </div>
