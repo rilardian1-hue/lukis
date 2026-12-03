@@ -69,6 +69,8 @@ interface KertasLokaContextValue {
   updateSettings: (partial: Partial<AppSettings>) => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
+  selectedGenre: string;
+  setSelectedGenre: (genre: string) => void;
   totalAuthorWords: number;
   isCreateModalOpen: boolean;
   openCreateModal: (defaultCategory?: BookCategory) => void;
@@ -143,6 +145,7 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_USER_PROFILE);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('Semua Genre');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [defaultCreateCategory, setDefaultCreateCategory] = useState<BookCategory>('Novel');
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -710,6 +713,8 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     updateSettings,
     searchQuery,
     setSearchQuery,
+    selectedGenre,
+    setSelectedGenre,
     totalAuthorWords,
     isCreateModalOpen,
     openCreateModal,

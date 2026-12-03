@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Award, BookPlus, Check, Download, Settings2, Sparkles, Upload, X } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { GenreMultiSelect } from '@/components/ui/GenreMultiSelect';
 import {
   CHANGELOG_RELEASES,
   COVER_GRADIENTS,
@@ -165,15 +166,9 @@ export function GlobalModals() {
 
               <div>
                 <label className="mb-1 block text-xs font-medium text-zinc-400">
-                  Genre
+                  Genre (Bisa Pilih Lebih dari Satu)
                 </label>
-                <input
-                  type="text"
-                  value={genre}
-                  onChange={(e) => setGenre(e.target.value)}
-                  placeholder="Fantasi, Misteri, Drama, Aksi..."
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100 focus:border-amber-500/60 focus:outline-none"
-                />
+                <GenreMultiSelect value={genre} onChange={setGenre} />
               </div>
 
               <div>

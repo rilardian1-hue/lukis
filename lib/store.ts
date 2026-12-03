@@ -169,6 +169,27 @@ export const COVER_GRADIENTS = [
   { id: 'violet', label: 'Ungu Senja', css: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)', hex: '#5b21b6' },
 ] as const;
 
+export const GENRE_OPTIONS = [
+  'Fantasi',
+  'Isekai',
+  'Aksi',
+  'Petualangan',
+  'Romansa',
+  'Drama',
+  'Misteri',
+  'Thriller',
+  'Horor',
+  'Sci-Fi',
+  'Slice of Life',
+  'Komedi',
+  'Sekolah',
+  'Sejarah',
+  'Sastra',
+  'Supranatural',
+  'Psikologis',
+  'Musik',
+] as const;
+
 export const DEFAULT_SETTINGS: AppSettings = {
   dailyWordGoal: 1000,
   pausePaperAnimations: false,

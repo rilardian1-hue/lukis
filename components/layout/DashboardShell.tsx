@@ -7,6 +7,7 @@ import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BookCard } from '@/components/ui/BookCard';
 import { useKertasLoka, type DashboardTab } from '@/components/providers/KertasLokaProvider';
+import { GENRE_OPTIONS } from '@/lib/store';
 import type { Book } from '@/lib/types';
 
 type FilterTab = DashboardTab;
@@ -31,6 +32,8 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
   const {
     books: contextBooks,
     searchQuery,
+    selectedGenre,
+    setSelectedGenre,
     openCreateModal,
     profile,
     user,
@@ -79,6 +82,13 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
       if (statusFilter === 'published' && !b.published) return false;
       if (statusFilter === 'draft' && b.published) return false;
 
+      if (selectedGenre !== 'Semua Genre') {
+        const gLower = selectedGenre.toLowerCase();
+        const inGenre = (b.genre || '').toLowerCase().includes(gLower);
+        const inTags = Array.isArray(b.tags) && b.tags.some((t) => t.toLowerCase().includes(gLower));
+        if (!inGenre && !inTags) return false;
+      }
+
       if (!q) return true;
       const hay = `${b.title} ${b.author} ${b.genre} ${b.category} ${b.synopsis}`.toLowerCase();
       return hay.includes(q);
@@ -90,7 +100,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
       if (sortBy === 'rating') return b.rating - a.rating;
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
-  }, [activeTab, books, profile.bookmarkedBookIds, searchQuery, sortBy, statusFilter, user]);
+  }, [activeTab, books, profile.bookmarkedBookIds, searchQuery, selectedGenre, sortBy, statusFilter, user]);
 
   const totalPublished = books.filter((b) => b.published).length;
   const totalViews = books.reduce((sum, b) => sum + (b.views || 0), 0);
@@ -197,7 +207,20 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
               })}
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+              <select
+                aria-label="Pilih genre karya"
+                value={selectedGenre}
+                onChange={(e) => setSelectedGenre(e.target.value)}
+                className="rounded-md border border-white/10 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none sm:hidden"
+              >
+                <option value="Semua Genre">Semua Genre</option>
+                {GENRE_OPTIONS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
               <select
                 aria-label="Filter status terbit"
                 value={statusFilter}

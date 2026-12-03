@@ -53,6 +53,7 @@ import {
 import { RichCanvasStudio } from '@/components/editor/RichCanvasStudio';
 import { WriterToolkitModal } from '@/components/editor/WriterToolkitModal';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { GenreMultiSelect } from '@/components/ui/GenreMultiSelect';
 import { printBookAsRealBook } from '@/lib/bookPrint';
 import {
   estimateVisualLines,
@@ -1371,6 +1372,16 @@ export default function EditorPage() {
                   <option value="Hiatus">Hiatus</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">
+                Genre (Bisa Pilih Lebih dari Satu)
+              </label>
+              <GenreMultiSelect
+                value={book.genre}
+                onChange={(nextGenre) => updateBook({ ...book, genre: nextGenre })}
+              />
             </div>
 
             <div>

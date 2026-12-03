@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Coins, Menu, Search, Sparkles } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
-import { CHANGELOG_RELEASES, getActiveChangelogInfo } from '@/lib/store';
+import { CHANGELOG_RELEASES, GENRE_OPTIONS, getActiveChangelogInfo } from '@/lib/store';
 
 interface TopbarProps {
   onOpenMenu: () => void;
@@ -19,6 +19,8 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
     totalAuthorWords,
     searchQuery,
     setSearchQuery,
+    selectedGenre,
+    setSelectedGenre,
     loginWithGoogle,
     markNotificationsRead,
     openChangelogModal,
@@ -59,18 +61,31 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
         </div>
       </div>
 
-      <div className="flex flex-1 justify-center px-2">
-        <div className="relative w-full max-w-md">
+      <div className="flex flex-1 items-center justify-center gap-2 px-2">
+        <div className="relative w-full max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             ref={searchInputRef}
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari judul buku, penulis, atau genre... (Ctrl+K)"
+            placeholder="Cari judul buku, penulis... (Ctrl+K)"
             className="w-full rounded-md border border-white/10 bg-[#121212] py-1.5 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none sm:text-sm"
           />
         </div>
+        <select
+          aria-label="Filter genre"
+          value={selectedGenre}
+          onChange={(e) => setSelectedGenre(e.target.value)}
+          className="hidden rounded-md border border-white/10 bg-[#121212] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none sm:block"
+        >
+          <option value="Semua Genre">Semua Genre</option>
+          {GENRE_OPTIONS.map((g) => (
+            <option key={g} value={g}>
+              {g}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="relative flex items-center gap-2.5 sm:gap-3">
