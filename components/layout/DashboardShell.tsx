@@ -6,17 +6,10 @@ import { Flame } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BookCard } from '@/components/ui/BookCard';
-import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { useKertasLoka, type DashboardTab } from '@/components/providers/KertasLokaProvider';
 import type { Book } from '@/lib/types';
 
-type FilterTab =
-  | 'Semua Karya'
-  | 'Buku Saya'
-  | 'Tersimpan'
-  | 'Novel'
-  | 'Light Novel'
-  | 'Manga'
-  | 'Cerpen';
+type FilterTab = DashboardTab;
 
 type SortOption = 'populer' | 'terbaru' | 'views' | 'rating';
 
@@ -35,27 +28,29 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
-  const { books: contextBooks, searchQuery, openCreateModal, profile, user } = useKertasLoka();
+  const {
+    books: contextBooks,
+    searchQuery,
+    openCreateModal,
+    profile,
+    user,
+    dashboardTab: activeTab,
+    setDashboardTab: setActiveTab,
+  } = useKertasLoka();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<FilterTab>('Semua Karya');
   const [sortBy, setSortBy] = useState<SortOption>('populer');
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const syncTabFromUrl = () => {
-      const params = new URLSearchParams(window.location.search);
-      const tab = params.get('tab');
-      if (tab === 'mine') setActiveTab('Buku Saya');
-      else if (tab === 'bookmarks') setActiveTab('Tersimpan');
-      else if (tab === 'Novel' || tab === 'Light Novel' || tab === 'Manga' || tab === 'Cerpen') {
-        setActiveTab(tab);
-      }
-    };
-    syncTabFromUrl();
-    window.addEventListener('popstate', syncTabFromUrl);
-    return () => window.removeEventListener('popstate', syncTabFromUrl);
-  }, []);
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab');
+    if (tab === 'mine') setActiveTab('Buku Saya');
+    else if (tab === 'bookmarks') setActiveTab('Tersimpan');
+    else if (tab === 'Novel' || tab === 'Light Novel' || tab === 'Manga' || tab === 'Cerpen') {
+      setActiveTab(tab);
+    }
+  }, [setActiveTab]);
 
   const books = contextBooks.length > 0 ? contextBooks : initialBooks;
 

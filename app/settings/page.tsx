@@ -30,6 +30,8 @@ export default function SettingsPage() {
     updateProfile,
     settings,
     updateSettings,
+    settingsTab: activeTab,
+    setSettingsTab: setActiveTab,
     books,
     totalAuthorWords,
     exportLibraryJson,
@@ -40,7 +42,6 @@ export default function SettingsPage() {
   } = useKertasLoka();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profil');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -55,7 +56,7 @@ export default function SettingsPage() {
     ) {
       setActiveTab(tab);
     }
-  }, []);
+  }, [setActiveTab]);
 
   const levelInfo = getUserLevelInfo(profile.xp);
   const todayStr = new Date().toISOString().slice(0, 10);

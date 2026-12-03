@@ -400,7 +400,6 @@ export default function ReaderPage() {
       coverGradient: book.coverGradient || '',
       coverColor: book.coverColor,
     });
-    router.push('/editor');
   };
 
   const handleFullscreen = () => {
@@ -829,6 +828,7 @@ export default function ReaderPage() {
             transform: `scale(${settings.readerZoom / 100})`,
             transformOrigin: 'top center',
             filter: `brightness(${settings.readerBrightness}%)`,
+            marginBottom: settings.readerZoom > 100 ? `${(settings.readerZoom - 100) * 7}px` : undefined,
           }}
         >
           <div

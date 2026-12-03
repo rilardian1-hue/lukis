@@ -32,7 +32,12 @@ import {
   UserCircle2,
   X,
 } from 'lucide-react';
-import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import {
+  useKertasLoka,
+  type DashboardTab,
+  type EditorTab,
+  type SettingsTab,
+} from '@/components/providers/KertasLokaProvider';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -46,8 +51,11 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     profile,
     activeBookId,
     openCreateModal,
-    openSettingsModal,
     openStatsModal,
+    setDashboardTab,
+    setEditorTab,
+    triggerEditorCanvas,
+    setSettingsTab,
     loginWithGoogle,
     logoutGoogle,
   } = useKertasLoka();
@@ -117,7 +125,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2 text-sm">
           <Link
             href="/"
-            onClick={onClose}
+            onClick={() => {
+              setDashboardTab('Semua Karya');
+              onClose();
+            }}
             className={`flex items-center gap-3 rounded-md px-3 py-2 transition ${
               pathname === '/'
                 ? 'bg-white/10 font-medium text-amber-400'
@@ -160,19 +171,22 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             {openGroups.books && (
               <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
                 {[
-                  { label: 'Semua Buku Saya', href: '/?tab=mine', icon: FolderOpen },
-                  { label: 'Novel', href: '/?tab=Novel', icon: BookText },
-                  { label: 'Light Novel', href: '/?tab=Light+Novel', icon: Feather },
-                  { label: 'Manga & Komik', href: '/?tab=Manga', icon: PanelsTopLeft },
-                  { label: 'Cerpen', href: '/?tab=Cerpen', icon: FileText },
-                  { label: 'Tersimpan', href: '/?tab=bookmarks', icon: Bookmark },
+                  { label: 'Semua Buku Saya', href: '/?tab=mine', tab: 'Buku Saya' as DashboardTab, icon: FolderOpen },
+                  { label: 'Novel', href: '/?tab=Novel', tab: 'Novel' as DashboardTab, icon: BookText },
+                  { label: 'Light Novel', href: '/?tab=Light+Novel', tab: 'Light Novel' as DashboardTab, icon: Feather },
+                  { label: 'Manga & Komik', href: '/?tab=Manga', tab: 'Manga' as DashboardTab, icon: PanelsTopLeft },
+                  { label: 'Cerpen', href: '/?tab=Cerpen', tab: 'Cerpen' as DashboardTab, icon: FileText },
+                  { label: 'Tersimpan', href: '/?tab=bookmarks', tab: 'Tersimpan' as DashboardTab, icon: Bookmark },
                 ].map((sub) => {
                   const SubIcon = sub.icon;
                   return (
                     <Link
                       key={sub.label}
                       href={sub.href}
-                      onClick={onClose}
+                      onClick={() => {
+                        setDashboardTab(sub.tab);
+                        onClose();
+                      }}
                       className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                     >
                       <SubIcon className="h-3.5 w-3.5 shrink-0" />
@@ -203,18 +217,22 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             {openGroups.editor && (
               <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
                 {[
-                  { label: 'Tulis Halaman', href: `${editorBase}${editorJoin}tab=naskah`, icon: Edit3 },
-                  { label: 'Kertas & Gaya', href: `${editorBase}${editorJoin}tab=kertas`, icon: Palette },
-                  { label: 'Sampul / Cover Book', href: `${editorBase}${editorJoin}tab=sampul`, icon: ImageIcon },
-                  { label: 'Kanvas Gambar & Eraser', href: `${editorBase}${editorJoin}tab=naskah&openCanvas=1`, icon: Brush },
-                  { label: 'Tokoh & Dunia', href: `${editorBase}${editorJoin}tab=dunia`, icon: Globe2 },
+                  { label: 'Tulis Halaman', href: `${editorBase}${editorJoin}tab=naskah`, tab: 'naskah' as EditorTab, canvas: false, icon: Edit3 },
+                  { label: 'Kertas & Gaya', href: `${editorBase}${editorJoin}tab=kertas`, tab: 'kertas' as EditorTab, canvas: false, icon: Palette },
+                  { label: 'Sampul / Cover Book', href: `${editorBase}${editorJoin}tab=sampul`, tab: 'sampul' as EditorTab, canvas: false, icon: ImageIcon },
+                  { label: 'Kanvas Gambar & Eraser', href: `${editorBase}${editorJoin}tab=naskah&openCanvas=1`, tab: 'naskah' as EditorTab, canvas: true, icon: Brush },
+                  { label: 'Tokoh & Dunia', href: `${editorBase}${editorJoin}tab=dunia`, tab: 'dunia' as EditorTab, canvas: false, icon: Globe2 },
                 ].map((sub) => {
                   const SubIcon = sub.icon;
                   return (
                     <Link
                       key={sub.label}
                       href={sub.href}
-                      onClick={onClose}
+                      onClick={() => {
+                        setEditorTab(sub.tab);
+                        if (sub.canvas) triggerEditorCanvas();
+                        onClose();
+                      }}
                       className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                     >
                       <SubIcon className="h-3.5 w-3.5 shrink-0" />
@@ -259,7 +277,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
                 <Link
                   href="/settings?tab=profil"
-                  onClick={onClose}
+                  onClick={() => {
+                    setSettingsTab('profil' as SettingsTab);
+                    onClose();
+                  }}
                   className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                 >
                   <UserCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -267,7 +288,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </Link>
                 <Link
                   href="/settings?tab=jadwal"
-                  onClick={onClose}
+                  onClick={() => {
+                    setSettingsTab('jadwal' as SettingsTab);
+                    onClose();
+                  }}
                   className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                 >
                   <CalendarDays className="h-3.5 w-3.5 shrink-0" />
@@ -275,7 +299,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </Link>
                 <Link
                   href="/settings?tab=preferensi"
-                  onClick={onClose}
+                  onClick={() => {
+                    setSettingsTab('preferensi' as SettingsTab);
+                    onClose();
+                  }}
                   className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -294,7 +321,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 </button>
                 <Link
                   href="/settings?tab=data"
-                  onClick={onClose}
+                  onClick={() => {
+                    setSettingsTab('data' as SettingsTab);
+                    onClose();
+                  }}
                   className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                 >
                   <Database className="h-3.5 w-3.5 shrink-0" />

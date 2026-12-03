@@ -68,6 +68,9 @@ export default function EditorPage() {
     books,
     activeBook,
     setActiveBookId,
+    editorTab: activeTab,
+    setEditorTab: setActiveTab,
+    editorCanvasTrigger,
     updateBook,
     publishBook,
     deleteBook,
@@ -76,7 +79,6 @@ export default function EditorPage() {
     showToast,
   } = useKertasLoka();
 
-  const [activeTab, setActiveTab] = useState<EditorTab>('naskah');
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [pageSearch, setPageSearch] = useState('');
   const [zenMode, setZenMode] = useState(false);
@@ -96,6 +98,12 @@ export default function EditorPage() {
   const editorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (editorCanvasTrigger > 0) {
+      setCanvasOpen(true);
+    }
+  }, [editorCanvasTrigger]);
+
+  useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const id = params.get('bookId');
@@ -109,7 +117,7 @@ export default function EditorPage() {
     if (params.get('openCanvas') === '1') {
       setCanvasOpen(true);
     }
-  }, [books, setActiveBookId]);
+  }, [books, setActiveBookId, setActiveTab]);
 
   const book: Book | null = activeBook;
   const pages = book?.pages || [];
@@ -847,6 +855,7 @@ export default function EditorPage() {
             <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/5 bg-[#1A1A1A] px-3 py-2 text-xs">
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('bold')}
                 className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
                 title="Tebal (Bold)"
@@ -855,6 +864,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('italic')}
                 className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
                 title="Miring (Italic)"
@@ -863,6 +873,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('underline')}
                 className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
                 title="Garis Bawah"
@@ -871,6 +882,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('formatBlock', 'blockquote')}
                 className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
                 title="Kutipan (Blockquote)"
@@ -879,6 +891,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() =>
                   insertHtmlAtCursor('<p style="text-align:center;">✦ &nbsp; ✦ &nbsp; ✦</p><p></p>')
                 }
@@ -908,6 +921,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleChangeCase('upper')}
                 className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
                 title="Ubah Teks Terpilih ke HURUF BESAR"
@@ -917,6 +931,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleChangeCase('title')}
                 className="rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
                 title="Ubah ke Judul Kapital"
@@ -925,6 +940,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={handleInsertTimestamp}
                 className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
                 title="Sisip Cap Tanggal & Waktu"
@@ -933,6 +949,7 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={handleInsertFootnote}
                 className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
                 title="Sisip Catatan Kaki (Footnote)"

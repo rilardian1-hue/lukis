@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Bell, Coins, Menu, Search } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
 
@@ -121,18 +122,27 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
         )}
 
         {user && profile.photoURL ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={profile.photoURL}
-            alt={profile.displayName}
-            title={profile.displayName}
-            className="h-8 w-8 rounded-md border border-white/10 object-cover"
-          />
+          <Link href="/settings?tab=profil" title="Profil & Pengaturan">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={profile.photoURL}
+              alt={profile.displayName}
+              className="h-8 w-8 rounded-md border border-white/10 object-cover transition hover:border-amber-500/50"
+            />
+          </Link>
+        ) : user ? (
+          <Link
+            href="/settings?tab=profil"
+            title="Profil & Pengaturan"
+            className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-amber-500/15 text-xs font-semibold text-amber-400 hover:bg-amber-500/25"
+          >
+            {profile.displayName.slice(0, 2).toUpperCase()}
+          </Link>
         ) : (
           <button
             type="button"
-            onClick={user ? undefined : loginWithGoogle}
-            title={user ? profile.displayName : 'Masuk dengan Google'}
+            onClick={loginWithGoogle}
+            title="Masuk dengan Google"
             className="flex h-8 w-8 items-center justify-center rounded-md border border-white/10 bg-amber-500/15 text-xs font-semibold text-amber-400 hover:bg-amber-500/25"
           >
             {profile.displayName.slice(0, 2).toUpperCase()}

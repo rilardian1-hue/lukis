@@ -33,6 +33,19 @@ import {
 } from '@/lib/store';
 import type { AppSettings, Book, BookCategory, BookComment, UserProfile } from '@/lib/types';
 
+export type DashboardTab =
+  | 'Semua Karya'
+  | 'Buku Saya'
+  | 'Tersimpan'
+  | 'Novel'
+  | 'Light Novel'
+  | 'Manga'
+  | 'Cerpen';
+
+export type EditorTab = 'naskah' | 'kertas' | 'sampul' | 'dunia';
+
+export type SettingsTab = 'profil' | 'jadwal' | 'preferensi' | 'pencapaian' | 'data';
+
 interface CreateBookInput {
   title: string;
   author: string;
@@ -67,6 +80,14 @@ interface KertasLokaContextValue {
   isStatsModalOpen: boolean;
   openStatsModal: () => void;
   closeStatsModal: () => void;
+  dashboardTab: DashboardTab;
+  setDashboardTab: (tab: DashboardTab) => void;
+  editorTab: EditorTab;
+  setEditorTab: (tab: EditorTab) => void;
+  editorCanvasTrigger: number;
+  triggerEditorCanvas: () => void;
+  settingsTab: SettingsTab;
+  setSettingsTab: (tab: SettingsTab) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
   loginWithGoogle: () => Promise<void>;
@@ -123,6 +144,11 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   const [defaultCreateCategory, setDefaultCreateCategory] = useState<BookCategory>('Novel');
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isStatsModalOpen, setIsStatsModalOpen] = useState(false);
+  const [dashboardTab, setDashboardTab] = useState<DashboardTab>('Semua Karya');
+  const [editorTab, setEditorTab] = useState<EditorTab>('naskah');
+  const [editorCanvasTrigger, setEditorCanvasTrigger] = useState(0);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('profil');
+  const triggerEditorCanvas = useCallback(() => setEditorCanvasTrigger((n) => n + 1), []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const showToast = useCallback((msg: string) => {
@@ -688,6 +714,14 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     isStatsModalOpen,
     openStatsModal,
     closeStatsModal,
+    dashboardTab,
+    setDashboardTab,
+    editorTab,
+    setEditorTab,
+    editorCanvasTrigger,
+    triggerEditorCanvas,
+    settingsTab,
+    setSettingsTab,
     toastMessage,
     showToast,
     loginWithGoogle,
