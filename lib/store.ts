@@ -478,10 +478,34 @@ export const SAMPLE_BOOKS: Book[] = [
 export function loadLocalBooks(): Book[] {
   if (typeof window === 'undefined') return SAMPLE_BOOKS;
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.LIBRARY);
-    if (!raw) return SAMPLE_BOOKS;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    const rawV2 = localStorage.getItem(STORAGE_KEYS.LIBRARY);
+    const rawV1 = localStorage.getItem('kertasloka_library_v1');
+    const v2List: Book[] = rawV2 ? JSON.parse(rawV2) : [];
+    const v1List: Book[] = rawV1 ? JSON.parse(rawV1) : [];
+
+    const map = new Map<string, Book>();
+    SAMPLE_BOOKS.forEach((b) => map.set(b.id, b));
+    if (Array.isArray(v1List)) {
+      v1List.forEach((b) => {
+        if (b && b.id) map.set(b.id, b);
+      });
+    }
+    if (Array.isArray(v2List)) {
+      v2List.forEach((b) => {
+        if (b && b.id) map.set(b.id, b);
+      });
+    }
+
+    const merged = Array.from(map.values());
+    if (merged.length > 0) {
+      const hasUnmigratedV1 =
+        Array.isArray(v1List) &&
+        v1List.some((b) => b?.id && (!Array.isArray(v2List) || !v2List.some((x) => x.id === b.id)));
+      if (hasUnmigratedV1) {
+        saveLocalBooks(merged);
+      }
+      return merged;
+    }
     return SAMPLE_BOOKS;
   } catch {
     return SAMPLE_BOOKS;
