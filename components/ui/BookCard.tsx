@@ -82,7 +82,7 @@ export function BookCard({ book }: BookCardProps) {
         <div className="flex items-center gap-3 text-xs text-zinc-400">
           <span className="inline-flex items-center gap-1">
             <Star className="h-3.5 w-3.5 text-amber-500" />
-            <span>{book.rating.toFixed(1)}</span>
+            <span>{Number(book.rating ?? 5).toFixed(1)}</span>
           </span>
           <button
             type="button"
@@ -93,11 +93,11 @@ export function BookCard({ book }: BookCardProps) {
             title="Sukai Karya"
           >
             <Heart className={`h-3.5 w-3.5 ${isLiked ? 'fill-rose-400' : ''}`} />
-            <span>{book.likes}</span>
+            <span>{Number(book.likes ?? 0)}</span>
           </button>
           <span className="inline-flex items-center gap-1">
             <Eye className="h-3.5 w-3.5 text-zinc-500" />
-            <span>{book.views.toLocaleString('id-ID')}</span>
+            <span>{Number(book.views ?? 0).toLocaleString('id-ID')}</span>
           </span>
         </div>
 

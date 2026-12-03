@@ -24,6 +24,7 @@ import {
   loadLocalBooks,
   loadLocalProfile,
   loadLocalSettings,
+  normalizeBook,
   SAMPLE_BOOKS,
   saveLocalBooks,
   saveLocalProfile,
@@ -90,17 +91,20 @@ const KertasLokaContext = createContext<KertasLokaContextValue | null>(null);
 
 function mergeBooks(base: Book[], incoming: Book[], currentUid?: string): Book[] {
   const map = new Map<string, Book>();
-  base.forEach((b) => map.set(b.id, b));
+  base.forEach((b) => map.set(b.id, normalizeBook(b)));
   incoming.forEach((b) => {
     const prev = map.get(b.id);
     const isMine = Boolean(b.isMine || (currentUid && b.ownerUid === currentUid) || prev?.isMine);
-    map.set(b.id, {
-      ...prev,
-      ...b,
-      isMine,
-      pages: b.pages && b.pages.length > 0 ? b.pages : prev?.pages || [],
-      comments: prev?.comments || b.comments || [],
-    });
+    map.set(
+      b.id,
+      normalizeBook({
+        ...prev,
+        ...b,
+        isMine,
+        pages: b.pages && b.pages.length > 0 ? b.pages : prev?.pages || [],
+        comments: prev?.comments || b.comments || [],
+      })
+    );
   });
   return Array.from(map.values());
 }
@@ -157,40 +161,48 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   useEffect(() => {
-    const unsub = subscribeAuth((firebaseUser) => {
-      setUser(firebaseUser);
+    let unsub: (() => void) | undefined;
+    try {
+      unsub = subscribeAuth((firebaseUser) => {
+        setUser(firebaseUser);
+        setAuthLoading(false);
+
+        if (firebaseUser) {
+          setProfile((prev) => {
+            const next: UserProfile = {
+              ...prev,
+              uid: firebaseUser.uid,
+              displayName: firebaseUser.displayName || prev.displayName,
+              email: firebaseUser.email || prev.email,
+              photoURL: firebaseUser.photoURL || prev.photoURL,
+              penName:
+                prev.penName === 'Penulis KertasLoka' && firebaseUser.displayName
+                  ? firebaseUser.displayName
+                  : prev.penName,
+            };
+            saveLocalProfile(next);
+            return next;
+          });
+
+          fetchMyBooksFromCloud(firebaseUser.uid)
+            .then((myCloudBooks) => {
+              if (myCloudBooks.length > 0) {
+                setBooks((prev) => {
+                  const merged = mergeBooks(prev, myCloudBooks, firebaseUser.uid);
+                  saveLocalBooks(merged);
+                  return merged;
+                });
+              }
+            })
+            .catch(() => {});
+        }
+      });
+    } catch {
       setAuthLoading(false);
-
-      if (firebaseUser) {
-        setProfile((prev) => {
-          const next: UserProfile = {
-            ...prev,
-            uid: firebaseUser.uid,
-            displayName: firebaseUser.displayName || prev.displayName,
-            email: firebaseUser.email || prev.email,
-            photoURL: firebaseUser.photoURL || prev.photoURL,
-            penName: prev.penName === 'Penulis KertasLoka' && firebaseUser.displayName
-              ? firebaseUser.displayName
-              : prev.penName,
-          };
-          saveLocalProfile(next);
-          return next;
-        });
-
-        fetchMyBooksFromCloud(firebaseUser.uid)
-          .then((myCloudBooks) => {
-            if (myCloudBooks.length > 0) {
-              setBooks((prev) => {
-                const merged = mergeBooks(prev, myCloudBooks, firebaseUser.uid);
-                saveLocalBooks(merged);
-                return merged;
-              });
-            }
-          })
-          .catch(() => {});
-      }
-    });
-    return () => unsub();
+    }
+    return () => {
+      if (unsub) unsub();
+    };
   }, []);
 
   const setActiveBookId = useCallback((id: string) => {

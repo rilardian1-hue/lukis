@@ -475,6 +475,44 @@ export const SAMPLE_BOOKS: Book[] = [
   },
 ];
 
+export function normalizeBook(b: Partial<Book> & { id: string }): Book {
+  const pages = Array.isArray(b.pages) ? b.pages : [];
+  const ratingCount = Number(b.ratingCount || 0);
+  const ratingSum = Number(b.ratingSum || 0);
+  const computedRating =
+    typeof b.rating === 'number' && !Number.isNaN(b.rating)
+      ? b.rating
+      : ratingCount > 0
+        ? Number((ratingSum / ratingCount).toFixed(1))
+        : 5.0;
+
+  return {
+    ...b,
+    id: String(b.id),
+    ownerUid: String(b.ownerUid || 'local'),
+    title: String(b.title || 'Tanpa Judul'),
+    author: String(b.author || 'Penulis'),
+    category: (['Novel', 'Light Novel', 'Manga', 'Cerpen'].includes(String(b.category))
+      ? b.category
+      : 'Novel') as BookCategory,
+    genre: String(b.genre || 'Umum'),
+    synopsis: String(b.synopsis || ''),
+    coverColor: String(b.coverColor || '#262626'),
+    published: Boolean(b.published),
+    status: (['On-Going', 'Tamat', 'Hiatus'].includes(String(b.status))
+      ? b.status
+      : 'On-Going') as Book['status'],
+    pagesCount: Number(b.pagesCount || pages.length || 1),
+    pages,
+    likes: Number(b.likes || 0),
+    views: Number(b.views || 0),
+    rating: computedRating,
+    ratingSum,
+    ratingCount,
+    updatedAt: typeof b.updatedAt === 'string' && b.updatedAt ? b.updatedAt : new Date().toISOString(),
+  };
+}
+
 export function loadLocalBooks(): Book[] {
   if (typeof window === 'undefined') return SAMPLE_BOOKS;
   try {
@@ -484,15 +522,15 @@ export function loadLocalBooks(): Book[] {
     const v1List: Book[] = rawV1 ? JSON.parse(rawV1) : [];
 
     const map = new Map<string, Book>();
-    SAMPLE_BOOKS.forEach((b) => map.set(b.id, b));
+    SAMPLE_BOOKS.forEach((b) => map.set(b.id, normalizeBook(b)));
     if (Array.isArray(v1List)) {
       v1List.forEach((b) => {
-        if (b && b.id) map.set(b.id, b);
+        if (b && b.id) map.set(b.id, normalizeBook(b));
       });
     }
     if (Array.isArray(v2List)) {
       v2List.forEach((b) => {
-        if (b && b.id) map.set(b.id, b);
+        if (b && b.id) map.set(b.id, normalizeBook(b));
       });
     }
 
@@ -546,7 +584,20 @@ export function loadLocalProfile(): UserProfile {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.USER_PROFILE);
     if (!raw) return DEFAULT_USER_PROFILE;
-    return { ...DEFAULT_USER_PROFILE, ...JSON.parse(raw) };
+    const p = JSON.parse(raw);
+    return {
+      ...DEFAULT_USER_PROFILE,
+      ...p,
+      coins: Number(p?.coins ?? DEFAULT_USER_PROFILE.coins),
+      xp: Number(p?.xp ?? DEFAULT_USER_PROFILE.xp),
+      likedBookIds: Array.isArray(p?.likedBookIds) ? p.likedBookIds : [],
+      bookmarkedBookIds: Array.isArray(p?.bookmarkedBookIds) ? p.bookmarkedBookIds : [],
+      ratedBooks: p?.ratedBooks && typeof p.ratedBooks === 'object' ? p.ratedBooks : {},
+      followingAuthors: Array.isArray(p?.followingAuthors) ? p.followingAuthors : [],
+      notifications: Array.isArray(p?.notifications)
+        ? p.notifications
+        : DEFAULT_USER_PROFILE.notifications,
+    };
   } catch {
     return DEFAULT_USER_PROFILE;
   }
