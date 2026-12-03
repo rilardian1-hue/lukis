@@ -9,8 +9,10 @@ import {
   BookText,
   Bookmark,
   Brush,
+  CalendarDays,
   ChevronDown,
   Compass,
+  Database,
   Edit3,
   Feather,
   FileText,
@@ -27,6 +29,7 @@ import {
   Settings,
   SlidersHorizontal,
   Sparkles,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
@@ -254,6 +257,30 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             </button>
             {openGroups.tools && (
               <div className="mt-0.5 space-y-0.5 pl-6 text-xs">
+                <Link
+                  href="/settings?tab=profil"
+                  onClick={onClose}
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                >
+                  <UserCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>Profil &amp; Kartu Penulis</span>
+                </Link>
+                <Link
+                  href="/settings?tab=jadwal"
+                  onClick={onClose}
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                >
+                  <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                  <span>Jadwal Rilis &amp; Streak</span>
+                </Link>
+                <Link
+                  href="/settings?tab=preferensi"
+                  onClick={onClose}
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+                  <span>Preferensi Studio</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -265,17 +292,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   <Award className="h-3.5 w-3.5 shrink-0" />
                   <span>Statistik &amp; Lencana</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    openSettingsModal();
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
+                <Link
+                  href="/settings?tab=data"
+                  onClick={onClose}
+                  className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-zinc-400 transition hover:bg-white/5 hover:text-zinc-100"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-                  <span>Pengaturan &amp; Backup</span>
-                </button>
+                  <Database className="h-3.5 w-3.5 shrink-0" />
+                  <span>Data &amp; Backup</span>
+                </Link>
               </div>
             )}
           </div>
@@ -304,24 +328,44 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   <p className="truncate text-[11px] text-zinc-500">{profile.email}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={logoutGoogle}
-                title="Keluar"
-                className="rounded-md p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1">
+                <Link
+                  href="/settings"
+                  onClick={onClose}
+                  title="Pengaturan Akun, Profil & Jadwal"
+                  className="rounded-md p-1.5 text-zinc-400 hover:bg-white/5 hover:text-amber-400"
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={logoutGoogle}
+                  title="Keluar"
+                  className="rounded-md p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={loginWithGoogle}
-              className="flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-[#121212] px-3 py-2.5 text-xs font-medium text-zinc-200 transition hover:border-amber-500/40 hover:bg-white/5"
-            >
-              <LogIn className="h-4 w-4 text-amber-500" />
-              <span>Masuk dengan Google</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={loginWithGoogle}
+                className="flex flex-1 items-center justify-center gap-2 rounded-md border border-white/15 bg-[#121212] px-3 py-2.5 text-xs font-medium text-zinc-200 transition hover:border-amber-500/40 hover:bg-white/5"
+              >
+                <LogIn className="h-4 w-4 text-amber-500" />
+                <span>Masuk dengan Google</span>
+              </button>
+              <Link
+                href="/settings"
+                onClick={onClose}
+                title="Pengaturan & Pusat Penulis"
+                className="rounded-md border border-white/15 bg-[#121212] p-2.5 text-zinc-400 transition hover:border-amber-500/40 hover:text-amber-400"
+              >
+                <Settings className="h-4 w-4" />
+              </Link>
+            </div>
           )}
         </div>
       </aside>

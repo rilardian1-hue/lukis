@@ -97,6 +97,13 @@ export interface UserProfile {
   photoURL: string;
   penName: string;
   bio: string;
+  specialty?: BookCategory;
+  weeklyReadGoal?: number;
+  writingStreak?: number;
+  lastCheckInDate?: string;
+  releaseDays?: string[];
+  releaseTime?: string;
+  releaseNote?: string;
   coins: number;
   xp: number;
   likedBookIds: string[];
