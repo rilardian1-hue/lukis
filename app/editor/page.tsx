@@ -74,6 +74,7 @@ export default function EditorPage() {
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [pageSearch, setPageSearch] = useState('');
   const [zenMode, setZenMode] = useState(false);
+  const [autoPaginate, setAutoPaginate] = useState(true);
   const [overflowNotice, setOverflowNotice] = useState(false);
   const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [canvasOpen, setCanvasOpen] = useState(false);
@@ -159,6 +160,51 @@ export default function EditorPage() {
       return;
     }
     const clean = sanitizeHtml(rawHtml);
+
+    if (
+      autoPaginate &&
+      currentPage.type === 'chapter' &&
+      !clean.includes('<img') &&
+      isPageOverflowing(clean)
+    ) {
+      const { currentHtml, overflowChunks } = splitOverflowContent(clean);
+      if (overflowChunks.length > 0) {
+        const updatedPages = [...pages];
+        updatedPages[safePageIndex] = { ...currentPage, content: currentHtml };
+
+        const chapterCount = pages.filter((p) => p.type === 'chapter').length;
+        const newPages: BookPage[] = overflowChunks.map((chunk, i) => ({
+          id: `p_${Date.now()}_${i}`,
+          label: String(chapterCount + i + 1),
+          type: 'chapter',
+          layout: 'text',
+          title: `${currentPage.title.replace(/\s*\(Hal\.\s*\d+\)$/i, '')} (Hal. ${i + 2})`,
+          content: chunk,
+        }));
+
+        const insertAt = safePageIndex + 1;
+        updatedPages.splice(insertAt, 0, ...newPages);
+        updateBook({ ...book, pages: updatedPages });
+        const targetIndex = insertAt + newPages.length - 1;
+        setActivePageIndex(targetIndex);
+        setOverflowNotice(false);
+        showToast('Teks penuh — otomatis dilanjutkan ke halaman berikutnya.');
+
+        requestAnimationFrame(() => {
+          const el = editorRef.current;
+          if (!el) return;
+          el.focus();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          range.collapse(false);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+        });
+        return;
+      }
+    }
+
     const nextPages = pages.map((p, idx) =>
       idx === safePageIndex ? { ...p, content: clean } : p
     );
@@ -761,6 +807,18 @@ export default function EditorPage() {
                 <Brush className="h-3.5 w-3.5 text-amber-400" />
                 Sketsa
               </button>
+              <button
+                type="button"
+                onClick={() => setAutoPaginate((v) => !v)}
+                className={`ml-auto rounded border px-2 py-1 text-[11px] transition ${
+                  autoPaginate
+                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                    : 'border-white/10 text-zinc-400 hover:bg-white/5'
+                }`}
+                title="Otomatis buat & pindah ke halaman berikutnya jika melebihi 22 baris"
+              >
+                Auto Lanjut: {autoPaginate ? 'Aktif' : 'Manual'}
+              </button>
             </div>
 
             {overflowNotice && (
@@ -784,7 +842,7 @@ export default function EditorPage() {
             )}
 
             <div
-              className="relative mx-auto w-full max-w-2xl rounded-lg border p-6 shadow-xl sm:p-10"
+              className="relative mx-auto w-full max-w-3xl rounded-lg border p-6 shadow-xl sm:p-10"
               style={{
                 backgroundColor: activePaperBg.bg,
                 color: activePaperBg.text,

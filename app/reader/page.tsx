@@ -38,6 +38,7 @@ import {
   sanitizeHtml,
   stripHtmlToText,
 } from '@/lib/store';
+import { isPageOverflowing, splitOverflowContent } from '@/lib/pagination';
 import type { BookComment, BookPage } from '@/lib/types';
 
 type ReaderSlot =
@@ -135,10 +136,27 @@ export default function ReaderPage() {
       coverColor: book.coverColor,
       coverImage: book.coverImage,
     };
-    const pageSlots: ReaderSlot[] = (book.pages || []).map((page) => ({
-      kind: 'page',
-      page,
-    }));
+    const pageSlots: ReaderSlot[] = [];
+    for (const page of book.pages || []) {
+      if (page.type === 'chapter' && !page.content.includes('<img') && isPageOverflowing(page.content)) {
+        const { currentHtml, overflowChunks } = splitOverflowContent(page.content);
+        pageSlots.push({ kind: 'page', page: { ...page, content: currentHtml } });
+        overflowChunks.forEach((chunk, i) => {
+          pageSlots.push({
+            kind: 'page',
+            page: {
+              ...page,
+              id: `${page.id}_auto_${i}`,
+              label: `${page.label}.${i + 2}`,
+              title: `${page.title} (${i + 2})`,
+              content: chunk,
+            },
+          });
+        });
+      } else {
+        pageSlots.push({ kind: 'page', page });
+      }
+    }
     return [coverSlot, ...pageSlots];
   }, [book]);
 
@@ -420,7 +438,7 @@ export default function ReaderPage() {
         </div>
 
         <div
-          className="my-4 flex-1 overflow-y-auto pr-1 leading-relaxed"
+          className="my-4 flex-1 overflow-hidden leading-relaxed"
           style={{
             fontSize: `${book.fontSize || 16}px`,
             lineHeight: book.lineHeight || 1.75,
@@ -669,7 +687,7 @@ export default function ReaderPage() {
               touchStartXRef.current = null;
             }}
             className={`mx-auto grid overflow-hidden rounded-lg border border-white/10 shadow-2xl transition-all duration-300 [perspective:1400px] ${
-              isSingleMode ? 'max-w-xl grid-cols-1' : 'max-w-5xl grid-cols-1 md:grid-cols-2'
+              isSingleMode ? 'max-w-2xl grid-cols-1' : 'max-w-6xl grid-cols-1 md:grid-cols-2'
             } ${
               flipDirection === 'next'
                 ? '[transform:rotateY(-4deg)] opacity-90'
@@ -677,7 +695,7 @@ export default function ReaderPage() {
                   ? '[transform:rotateY(4deg)] opacity-90'
                   : 'opacity-100'
             }`}
-            style={{ height: '560px' }}
+            style={{ height: '660px' }}
           >
             <div className="h-full overflow-hidden border-b border-black/15 shadow-inner md:border-b-0 md:border-r">
               {renderSlot(leftSlot, 'left')}
