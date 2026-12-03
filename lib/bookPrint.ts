@@ -14,7 +14,7 @@ export function printBookAsRealBook(book: Book): boolean {
   const win = window.open('', '_blank', 'width=900,height=1000');
   if (!win) return false;
 
-  const publisher = book.publisher?.trim() || 'Penerbit KertasLoka';
+  const publisher = book.publisher?.trim() || 'Penerbit Xianlywrts';
   const printYear = book.printYear?.trim() || String(new Date().getFullYear());
   const isbn = book.isbn?.trim() || 'Dalam Proses Pengajuan ISBN';
   const edition = book.edition?.trim() || 'Cetakan Pertama';
@@ -231,7 +231,7 @@ export function printBookAsRealBook(book: Book): boolean {
   <section class="book-page">
     <div>
       <h2 class="chapter-title">Tentang Penulis</h2>
-      <p><strong>${escapeHtmlText(book.author)}</strong> adalah penulis karya <em>${escapeHtmlText(book.title)}</em> (${escapeHtmlText(book.category)} · ${escapeHtmlText(book.genre)}) yang diterbitkan melalui platform KertasLoka.</p>
+      <p><strong>${escapeHtmlText(book.author)}</strong> adalah penulis karya <em>${escapeHtmlText(book.title)}</em> (${escapeHtmlText(book.category)} · ${escapeHtmlText(book.genre)}) yang diterbitkan melalui platform Xianlywrts.</p>
     </div>
     <div class="page-num">— Tentang Penulis —</div>
   </section>
@@ -241,7 +241,7 @@ export function printBookAsRealBook(book: Book): boolean {
     <div class="cover-kicker">Sinopsis · Sampul Belakang</div>
     <div class="blurb-box">
       <h2 style="font-size: 14pt; margin-bottom: 4mm;">${escapeHtmlText(book.title)}</h2>
-      <p>${escapeHtmlText(book.synopsis || 'Kisah yang ditulis di studio KertasLoka.')}</p>
+      <p>${escapeHtmlText(book.synopsis || 'Kisah yang ditulis di studio Xianlywrts.')}</p>
     </div>
     <div style="display:flex; justify-content:space-between; font-size:8.5pt; color:#57534e; border-top:0.5pt solid #d6d3d1; padding-top:4mm;">
       <span>${escapeHtmlText(publisher)}</span>

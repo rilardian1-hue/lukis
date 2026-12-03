@@ -95,7 +95,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         <div className="flex h-16 items-center justify-between border-b border-white/5 px-5">
           <Link href="/" className="flex items-center gap-2.5" onClick={onClose}>
             <span className="font-serif text-xl font-bold tracking-wider text-zinc-100">
-              KERTASLOKA
+              XIANLYWRTS
             </span>
           </Link>
           <button

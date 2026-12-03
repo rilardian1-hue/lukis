@@ -19,7 +19,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'KertasLoka — Studio Penulisan & Baca Buku 3D',
+  title: 'Xianlywrts — Studio Penulisan & Baca Buku 3D',
   description:
     'Platform menulis dan membaca Novel, Light Novel, Manga, dan Cerpen dengan pengalaman editorial modern serta tampilan buku 3D.',
 };

@@ -185,7 +185,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   displayName: 'Tamu Penulis',
   email: 'Masuk untuk sinkronisasi cloud',
   photoURL: '',
-  penName: 'Penulis KertasLoka',
+  penName: 'Penulis Xianlywrts',
   bio: 'Menulis cerita yang hidup di atas lembar kertas digital.',
   specialty: 'Novel',
   weeklyReadGoal: 2,
@@ -203,7 +203,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   notifications: [
     {
       id: 'notif_welcome',
-      text: 'Selamat datang di KertasLoka Editorial Studio. Ketuk + Buat Buku Baru untuk mulai menulis.',
+      text: 'Selamat datang di Xianlywrts Editorial Studio. Ketuk + Buat Buku Baru untuk mulai menulis.',
       time: 'Baru saja',
       read: false,
     },
@@ -282,7 +282,7 @@ export function createDefaultBookTemplate(params: {
           label: 'I',
           type: 'front',
           title: 'Halaman Judul & Hak Cipta',
-          content: `<p><strong>${params.title}</strong></p><p>Oleh: ${params.author}</p><p>Format: ${params.category} · Genre: ${params.genre}</p><p>Hak cipta dilindungi oleh penulis di platform KertasLoka.</p>`,
+          content: `<p><strong>${params.title}</strong></p><p>Oleh: ${params.author}</p><p>Format: ${params.category} · Genre: ${params.genre}</p><p>Hak cipta dilindungi oleh penulis di platform Xianlywrts.</p>`,
         },
         {
           id: `p_${Date.now()}_f2`,
@@ -307,7 +307,7 @@ export function createDefaultBookTemplate(params: {
       type: 'chapter',
       layout: isManga ? 'manga-full' : 'text',
       title: isCerpen ? params.title : 'Bab 1 — Permulaan',
-      content: `<p>Mulai menulis kisah Anda di sini. Ketika teks melebihi 22 baris kertas buku, KertasLoka akan otomatis menawarkan pemisahan ke halaman atau bab baru.</p>`,
+      content: `<p>Mulai menulis kisah Anda di sini. Ketika teks melebihi 22 baris kertas buku, Xianlywrts akan otomatis menawarkan pemisahan ke halaman atau bab baru.</p>`,
     },
   ];
 
@@ -435,7 +435,7 @@ export const SAMPLE_BOOKS: Book[] = [
         label: 'Akhir',
         type: 'back',
         title: 'Kolofon',
-        content: '<p>Ditulis oleh Raka Mahendra di Studio KertasLoka.</p>',
+        content: '<p>Ditulis oleh Raka Mahendra di Studio Xianlywrts.</p>',
       },
     ],
   },

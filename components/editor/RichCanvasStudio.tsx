@@ -253,7 +253,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
     if (!canvasRef.current) return;
     const a = document.createElement('a');
     a.href = canvasRef.current.toDataURL('image/png');
-    a.download = `kertasloka-sketsa-${Date.now()}.png`;
+    a.download = `xianlywrts-sketsa-${Date.now()}.png`;
     a.click();
   };
 

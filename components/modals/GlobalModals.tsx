@@ -74,7 +74,7 @@ export function GlobalModals() {
         author: author.trim() || 'Penulis',
         category,
         genre: genre.trim() || 'Fantasi',
-        synopsis: synopsis.trim() || 'Kisah baru yang ditulis di KertasLoka.',
+        synopsis: synopsis.trim() || 'Kisah baru yang ditulis di Xianlywrts.',
         coverGradient: selectedGrad,
         coverColor: selectedColor,
       });
@@ -486,7 +486,7 @@ export function GlobalModals() {
               <div className="flex items-center gap-2 text-amber-500">
                 <Sparkles className="h-5 w-5" />
                 <h2 className="font-serif text-xl font-semibold text-zinc-100">
-                  Update Terbaru KertasLoka
+                  Update Terbaru Xianlywrts
                 </h2>
               </div>
               <button

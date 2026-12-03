@@ -207,7 +207,8 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
               email: firebaseUser.email || prev.email,
               photoURL: firebaseUser.photoURL || prev.photoURL,
               penName:
-                prev.penName === 'Penulis KertasLoka' && firebaseUser.displayName
+                (prev.penName === 'Penulis KertasLoka' || prev.penName === 'Penulis Xianlywrts') &&
+                firebaseUser.displayName
                   ? firebaseUser.displayName
                   : prev.penName,
             };
@@ -398,7 +399,7 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
         );
         addNotification(
           nextPublished
-            ? `"${updated.title}" resmi terbit ke Komunitas KertasLoka.`
+            ? `"${updated.title}" resmi terbit ke Komunitas Xianlywrts.`
             : `"${updated.title}" dikembalikan ke Draf.`
         );
       } catch (err: unknown) {
@@ -662,7 +663,7 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `kertasloka-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `xianlywrts-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Backup perpustakaan (.json) berhasil diunduh.');

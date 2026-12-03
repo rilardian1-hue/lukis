@@ -395,7 +395,7 @@ export default function ReaderPage() {
   const handleCopyPromo = async () => {
     if (!book) return;
     const url = `${window.location.origin}/reader?bookId=${encodeURIComponent(book.id)}`;
-    const promo = `Baca "${book.title}" oleh ${book.author} (${book.category} · ${book.genre}) di KertasLoka!\n\n"${book.synopsis}"\n\nBaca sekarang: ${url}`;
+    const promo = `Baca "${book.title}" oleh ${book.author} (${book.category} · ${book.genre}) di Xianlywrts!\n\n"${book.synopsis}"\n\nBaca sekarang: ${url}`;
     try {
       await navigator.clipboard.writeText(promo);
       showToast('Teks promosi & sinopsis berhasil disalin.');
@@ -503,7 +503,7 @@ export default function ReaderPage() {
             <p className="mt-2 text-sm text-white/85">oleh {slot.author}</p>
           </div>
           <p className="text-[11px] uppercase tracking-widest text-white/70">
-            Edisi Digital KertasLoka
+            Edisi Digital Xianlywrts
           </p>
         </div>
       );

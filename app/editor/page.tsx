@@ -1390,7 +1390,7 @@ export default function EditorPage() {
                   type="text"
                   value={book.publisher || ''}
                   onChange={(e) => updateBook({ ...book, publisher: e.target.value })}
-                  placeholder="Penerbit KertasLoka"
+                  placeholder="Penerbit Xianlywrts"
                   className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
                 />
               </div>

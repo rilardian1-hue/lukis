@@ -57,7 +57,7 @@ export default function WelcomeStudioPage() {
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-1 text-xs font-medium text-amber-500">
                 <Sparkles className="h-3.5 w-3.5" />
-                Welcome Studio KertasLoka
+                Welcome Studio Xianlywrts
               </span>
 
               <h1 className="mt-4 font-serif text-3xl font-semibold leading-tight text-zinc-100 sm:text-4xl">
@@ -115,7 +115,7 @@ export default function WelcomeStudioPage() {
                   </p>
                 </div>
                 <div className="border-t border-white/10 pt-3 text-[11px] text-zinc-500">
-                  KERTASLOKA EDITORIAL
+                  XIANLYWRTS EDITORIAL
                 </div>
               </div>
             </div>

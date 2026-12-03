@@ -68,7 +68,7 @@ export function WriterToolkitModal({
           <div className="flex items-center gap-2 text-amber-500">
             <Wand2 className="h-5 w-5" />
             <h2 className="font-serif text-xl font-semibold text-zinc-100">
-              Alat Bantu Penulis KertasLoka
+              Alat Bantu Penulis Xianlywrts
             </h2>
           </div>
           <button
