@@ -17,6 +17,7 @@ export interface BookPage {
   content: string;
   locked?: boolean;
   revision?: RevisionStatus;
+  authorNote?: string;
 }
 
 export interface BookCharacter {

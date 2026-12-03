@@ -11,6 +11,8 @@ import {
   Bold,
   BookOpen,
   Brush,
+  CalendarClock,
+  CaseSensitive,
   CheckCircle2,
   Copy,
   Download,
@@ -18,6 +20,7 @@ import {
   Globe,
   ImagePlus,
   Italic,
+  Keyboard,
   Lock,
   MapPin,
   Maximize2,
@@ -30,6 +33,8 @@ import {
   Search,
   Send,
   Sparkles,
+  StickyNote,
+  Superscript,
   Trash2,
   Underline,
   Unlock,
@@ -53,7 +58,7 @@ import {
   sanitizeHtml,
   stripHtmlToText,
 } from '@/lib/store';
-import type { Book, BookCategory, BookPage, BookStatus } from '@/lib/types';
+import type { Book, BookCategory, BookPage, BookStatus, RevisionStatus } from '@/lib/types';
 
 type EditorTab = 'naskah' | 'kertas' | 'sampul' | 'dunia';
 
@@ -67,6 +72,7 @@ export default function EditorPage() {
     publishBook,
     deleteBook,
     settings,
+    updateSettings,
     showToast,
   } = useKertasLoka();
 
@@ -79,6 +85,7 @@ export default function EditorPage() {
   const [splitModalOpen, setSplitModalOpen] = useState(false);
   const [canvasOpen, setCanvasOpen] = useState(false);
   const [toolkitOpen, setToolkitOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [newCharName, setNewCharName] = useState('');
   const [newCharRole, setNewCharRole] = useState('');
   const [newCharDesc, setNewCharDesc] = useState('');
@@ -132,6 +139,13 @@ export default function EditorPage() {
     [plainText]
   );
 
+  const styleStats = useMemo(() => {
+    const paragraphs = plainText ? plainText.split(/\n+/).filter(Boolean).length : 0;
+    const sentences = plainText ? plainText.split(/[.!?]+/).filter((s) => s.trim()).length : 0;
+    const avgWordsPerSentence = sentences > 0 ? Math.round(pageWords / sentences) : 0;
+    return { paragraphs, avgWordsPerSentence };
+  }, [pageWords, plainText]);
+
   useEffect(() => {
     if (!currentPage) {
       setOverflowNotice(false);
@@ -153,6 +167,73 @@ export default function EditorPage() {
       </div>
     );
   }
+
+  const playTypewriterClick = () => {
+    if (!settings.typewriterSound || typeof window === 'undefined') return;
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(620, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.025);
+      gain.gain.setValueAtTime(0.025, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.03);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleChangeCase = (mode: 'upper' | 'lower' | 'title') => {
+    if (currentPage.locked) {
+      showToast('Halaman sedang dikunci.');
+      return;
+    }
+    const sel = window.getSelection();
+    const selectedText = sel?.toString() || '';
+    if (!selectedText) {
+      showToast('Blok/pilih teks terlebih dahulu untuk mengubah huruf.');
+      return;
+    }
+    const transformed =
+      mode === 'upper'
+        ? selectedText.toUpperCase()
+        : mode === 'lower'
+          ? selectedText.toLowerCase()
+          : selectedText.replace(/\b\w/g, (c) => c.toUpperCase());
+    document.execCommand('insertText', false, transformed);
+    if (editorRef.current) commitEditorHtml(editorRef.current.innerHTML);
+  };
+
+  const handleInsertTimestamp = () => {
+    const nowStr = new Date().toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    insertHtmlAtCursor(`<p><em>[${nowStr}]</em></p><p></p>`);
+  };
+
+  const handleInsertFootnote = () => {
+    const noteNum = (currentPage.content.match(/\[Catatan/g) || []).length + 1;
+    insertHtmlAtCursor(`<sup>[${noteNum}]</sup>`);
+    const nextNote = `${currentPage.authorNote ? currentPage.authorNote + '\n' : ''}[${noteNum}] Catatan kaki...`;
+    const nextPages = pages.map((p, idx) =>
+      idx === safePageIndex ? { ...p, authorNote: nextNote } : p
+    );
+    updateBook({ ...book, pages: nextPages });
+    setNoteOpen(true);
+    showToast(`Footnote [${noteNum}] disisipkan.`);
+  };
 
   const commitEditorHtml = (rawHtml: string) => {
     if (currentPage.locked) {
@@ -692,6 +773,24 @@ export default function EditorPage() {
               </div>
 
               <div className="flex items-center gap-1">
+                <select
+                  aria-label="Status revisi halaman"
+                  value={currentPage.revision || 'draft'}
+                  onChange={(e) => {
+                    const nextPages = pages.map((p, idx) =>
+                      idx === safePageIndex
+                        ? { ...p, revision: e.target.value as RevisionStatus }
+                        : p
+                    );
+                    updateBook({ ...book, pages: nextPages });
+                  }}
+                  className="mr-1 rounded border border-white/10 bg-[#121212] px-2 py-1 text-[11px] text-zinc-300"
+                  title="Status Revisi Halaman"
+                >
+                  <option value="draft">Draf</option>
+                  <option value="revision">Revisi</option>
+                  <option value="final">Final</option>
+                </select>
                 <button
                   type="button"
                   onClick={() => handleMovePage(-1)}
@@ -809,6 +908,62 @@ export default function EditorPage() {
               </button>
               <button
                 type="button"
+                onClick={() => handleChangeCase('upper')}
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                title="Ubah Teks Terpilih ke HURUF BESAR"
+              >
+                <CaseSensitive className="h-3.5 w-3.5" />
+                AA
+              </button>
+              <button
+                type="button"
+                onClick={() => handleChangeCase('title')}
+                className="rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                title="Ubah ke Judul Kapital"
+              >
+                Aa
+              </button>
+              <button
+                type="button"
+                onClick={handleInsertTimestamp}
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                title="Sisip Cap Tanggal & Waktu"
+              >
+                <CalendarClock className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleInsertFootnote}
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                title="Sisip Catatan Kaki (Footnote)"
+              >
+                <Superscript className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setNoteOpen((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${
+                  noteOpen ? 'bg-amber-500/20 text-amber-300' : 'text-zinc-300 hover:bg-white/10'
+                }`}
+                title="Catatan Pinggir Penulis (Author Note)"
+              >
+                <StickyNote className="h-3.5 w-3.5" />
+                Catatan
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ typewriterSound: !settings.typewriterSound })}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${
+                  settings.typewriterSound
+                    ? 'bg-amber-500/20 text-amber-300'
+                    : 'text-zinc-400 hover:bg-white/10'
+                }`}
+                title="Efek Suara Mesin Tik"
+              >
+                <Keyboard className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
                 onClick={() => setAutoPaginate((v) => !v)}
                 className={`ml-auto rounded border px-2 py-1 text-[11px] transition ${
                   autoPaginate
@@ -850,10 +1005,10 @@ export default function EditorPage() {
                 fontFamily: activeFont.css,
               }}
             >
-              <div className="mb-4 flex items-center justify-between border-b border-current/10 pb-2 text-[11px] opacity-60">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-current/10 pb-2 text-[11px] opacity-60">
                 <span>{currentPage.title}</span>
                 <span>
-                  {visualLines}/{MAX_LINES_PER_PAGE} baris · {pageWords} kata · ~{readTimeMin} mnt
+                  {visualLines}/{MAX_LINES_PER_PAGE} baris · {pageWords} kata · {styleStats.paragraphs} paragraf · ~{styleStats.avgWordsPerSentence} kata/kalimat · ~{readTimeMin} mnt
                 </span>
               </div>
 
@@ -861,6 +1016,7 @@ export default function EditorPage() {
                 ref={editorRef}
                 contentEditable={!currentPage.locked}
                 suppressContentEditableWarning
+                onKeyDown={() => playTypewriterClick()}
                 onInput={(e) => commitEditorHtml(e.currentTarget.innerHTML)}
                 className="min-h-[520px] w-full space-y-3 outline-none"
                 style={{
@@ -883,6 +1039,26 @@ export default function EditorPage() {
                 </div>
               )}
             </div>
+
+            {noteOpen && (
+              <div className="mx-auto w-full max-w-3xl rounded-lg border border-amber-500/30 bg-[#1A1A1A] p-4">
+                <p className="mb-2 text-xs font-semibold text-amber-400">
+                  Catatan Pinggir Penulis (Rahasia — Tidak Tampil ke Pembaca)
+                </p>
+                <textarea
+                  rows={3}
+                  value={currentPage.authorNote || ''}
+                  onChange={(e) => {
+                    const nextPages = pages.map((p, idx) =>
+                      idx === safePageIndex ? { ...p, authorNote: e.target.value } : p
+                    );
+                    updateBook({ ...book, pages: nextPages });
+                  }}
+                  placeholder="Tulis pengingat plot, riset, atau catatan kaki untuk halaman ini..."
+                  className="w-full rounded-md border border-white/10 bg-[#121212] p-2.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none"
+                />
+              </div>
+            )}
           </section>
         </div>
       )}

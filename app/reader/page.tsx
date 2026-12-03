@@ -13,6 +13,7 @@ import {
   CopyPlus,
   Eye,
   Heart,
+  Highlighter,
   List,
   Maximize2,
   MessageSquare,
@@ -22,6 +23,7 @@ import {
   Printer,
   Send,
   Share2,
+  Shuffle,
   Square,
   Star,
   Sun,
@@ -87,6 +89,10 @@ export default function ReaderPage() {
   const [autoFlip, setAutoFlip] = useState(false);
   const [rainOn, setRainOn] = useState(false);
   const [nightPaper, setNightPaper] = useState(false);
+  const [ttsRate, setTtsRate] = useState<number>(1);
+  const [eyeCareOn, setEyeCareOn] = useState(false);
+  const [highlights, setHighlights] = useState<Array<{ id: string; text: string; page: string }>>([]);
+  const [highlightsOpen, setHighlightsOpen] = useState(false);
   const viewedBookRef = useRef<string | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const rainCtxRef = useRef<AudioContext | null>(null);
@@ -105,7 +111,26 @@ export default function ReaderPage() {
 
   useEffect(() => {
     if (!book) return;
-    setSpreadIndex(0);
+    try {
+      const savedMap = JSON.parse(localStorage.getItem('kertasloka_last_read_v2') || '{}');
+      const savedIdx = Number(savedMap[book.id] || 0);
+      setSpreadIndex(Number.isFinite(savedIdx) ? savedIdx : 0);
+
+      const hlMap = JSON.parse(localStorage.getItem('kertasloka_highlights_v2') || '{}');
+      setHighlights(Array.isArray(hlMap[book.id]) ? hlMap[book.id] : []);
+
+      const hist: Array<{ id: string; title: string; author: string; at: string }> = JSON.parse(
+        localStorage.getItem('kertasloka_reading_history_v2') || '[]'
+      );
+      const nextHist = [
+        { id: book.id, title: book.title, author: book.author, at: new Date().toLocaleDateString('id-ID') },
+        ...hist.filter((h) => h.id !== book.id),
+      ].slice(0, 10);
+      localStorage.setItem('kertasloka_reading_history_v2', JSON.stringify(nextHist));
+    } catch {
+      setSpreadIndex(0);
+    }
+
     if (viewedBookRef.current !== book.id) {
       viewedBookRef.current = book.id;
       incrementBookViews(book.id);
@@ -114,6 +139,14 @@ export default function ReaderPage() {
       setComments(list);
     });
   }, [book?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!eyeCareOn) return;
+    const t = setInterval(() => {
+      showToast('Pengingat Mata 20-20-20: Istirahatkan mata 20 detik ke objek jauh.');
+    }, 20 * 60 * 1000);
+    return () => clearInterval(t);
+  }, [eyeCareOn, showToast]);
 
   useEffect(() => {
     return () => {
@@ -198,9 +231,18 @@ export default function ReaderPage() {
       setFlipDirection(clamped > safeSpread ? 'next' : 'prev');
       playPageSound();
       setSpreadIndex(clamped);
-      setTimeout(() => setFlipDirection(null), 280);
+      if (book && typeof window !== 'undefined') {
+        try {
+          const savedMap = JSON.parse(localStorage.getItem('kertasloka_last_read_v2') || '{}');
+          savedMap[book.id] = clamped;
+          localStorage.setItem('kertasloka_last_read_v2', JSON.stringify(savedMap));
+        } catch {
+          // ignore
+        }
+      }
+      setTimeout(() => setFlipDirection(null), 260);
     },
-    [maxIndex, playPageSound, safeSpread]
+    [book, maxIndex, playPageSound, safeSpread]
   );
 
   useEffect(() => {
@@ -298,11 +340,42 @@ export default function ReaderPage() {
     }
     const utter = new SpeechSynthesisUtterance(spoken);
     utter.lang = 'id-ID';
+    utter.rate = ttsRate;
     utter.onend = () => setIsSpeaking(false);
     utter.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utter);
     setIsSpeaking(true);
+  };
+
+  const handleSaveHighlight = () => {
+    if (!book) return;
+    const sel = window.getSelection()?.toString().trim();
+    const fallback =
+      leftSlot?.kind === 'page' ? stripHtmlToText(leftSlot.page.content).slice(0, 140) : '';
+    const quote = sel || fallback;
+    if (!quote) {
+      showToast('Pilih/blok teks kutipan terlebih dahulu.');
+      return;
+    }
+    const pageLabel = leftSlot?.kind === 'page' ? leftSlot.page.label : 'Sampul';
+    const next = [{ id: `hl_${Date.now()}`, text: quote, page: pageLabel }, ...highlights].slice(0, 20);
+    setHighlights(next);
+    try {
+      const hlMap = JSON.parse(localStorage.getItem('kertasloka_highlights_v2') || '{}');
+      hlMap[book.id] = next;
+      localStorage.setItem('kertasloka_highlights_v2', JSON.stringify(hlMap));
+    } catch {
+      // ignore
+    }
+    showToast('Kutipan disimpan ke Sorotan Favorit.');
+  };
+
+  const handleSurpriseMe = () => {
+    if (maxIndex <= 0) return;
+    const rnd = Math.floor(Math.random() * (maxIndex + 1));
+    goToSpread(rnd);
+    showToast(`Melompat ke halaman acak (${rnd + 1}/${maxIndex + 1}).`);
   };
 
   const handleShare = async () => {
@@ -552,6 +625,58 @@ export default function ReaderPage() {
 
           <button
             type="button"
+            onClick={() => setTtsRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 0.8 : 1))}
+            className="hidden rounded-md border border-white/10 px-2 py-1.5 text-[11px] text-zinc-300 hover:bg-white/5 sm:inline-flex"
+            title="Kecepatan Suara TTS"
+          >
+            {ttsRate}x
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSurpriseMe}
+            className="rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5"
+            title="Lompat Halaman Acak (Surprise Me)"
+          >
+            <Shuffle className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setEyeCareOn((v) => !v);
+              showToast(!eyeCareOn ? 'Pengingat mata 20-20-20 aktif.' : 'Pengingat mata dimatikan.');
+            }}
+            className={`hidden rounded-md border p-1.5 sm:inline-flex ${
+              eyeCareOn
+                ? 'border-amber-500 bg-amber-500/15 text-amber-400'
+                : 'border-white/10 text-zinc-300 hover:bg-white/5'
+            }`}
+            title="Pengingat Istirahat Mata (20-20-20)"
+          >
+            <Eye className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveHighlight}
+            className="rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5"
+            title="Simpan Kutipan Favorit"
+          >
+            <Highlighter className="h-3.5 w-3.5 text-amber-400" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setHighlightsOpen((v) => !v)}
+            className="hidden rounded-md border border-white/10 px-2 py-1.5 text-[11px] text-zinc-300 hover:bg-white/5 md:inline-flex"
+            title="Lihat Kutipan Tersimpan"
+          >
+            Kutipan ({highlights.length})
+          </button>
+
+          <button
+            type="button"
             onClick={() =>
               updateSettings({
                 readerSpreadMode: isSingleMode ? 'double' : 'single',
@@ -633,6 +758,37 @@ export default function ReaderPage() {
           )}
         </div>
       </header>
+
+      {highlightsOpen && (
+        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-white/10 bg-[#1A1A1A] p-4 shadow-xl">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-serif text-sm font-semibold text-zinc-100">
+              Kutipan Favorit Tersimpan ({highlights.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setHighlightsOpen(false)}
+              className="text-xs text-zinc-400 hover:text-zinc-100"
+            >
+              Tutup
+            </button>
+          </div>
+          {highlights.length === 0 ? (
+            <p className="text-xs text-zinc-500">
+              Blok teks di halaman lalu klik ikon stabilo untuk menyimpan kutipan favorit.
+            </p>
+          ) : (
+            <div className="max-h-48 space-y-2 overflow-y-auto">
+              {highlights.map((h) => (
+                <div key={h.id} className="rounded border border-white/5 bg-[#121212] p-2.5 text-xs">
+                  <p className="italic text-zinc-200">&ldquo;{h.text}&rdquo;</p>
+                  <p className="mt-1 text-[10px] text-amber-400">Hal. {h.page}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {tocOpen && (
         <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-white/10 bg-[#1A1A1A] p-4 shadow-xl">

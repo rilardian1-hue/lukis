@@ -51,6 +51,7 @@ interface KertasLokaContextValue {
   activeBook: Book | null;
   setActiveBookId: (id: string) => void;
   profile: UserProfile;
+  updateProfile: (partial: Partial<UserProfile>) => void;
   settings: AppSettings;
   updateSettings: (partial: Partial<AppSettings>) => void;
   searchQuery: string;
@@ -227,6 +228,14 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     setSettings((prev) => {
       const next = { ...prev, ...partial };
       saveLocalSettings(next);
+      return next;
+    });
+  }, []);
+
+  const updateProfile = useCallback((partial: Partial<UserProfile>) => {
+    setProfile((prev) => {
+      const next = { ...prev, ...partial };
+      saveLocalProfile(next);
       return next;
     });
   }, []);
@@ -663,6 +672,7 @@ export function KertasLokaProvider({ children }: { children: React.ReactNode }) 
     activeBook,
     setActiveBookId,
     profile,
+    updateProfile,
     settings,
     updateSettings,
     searchQuery,

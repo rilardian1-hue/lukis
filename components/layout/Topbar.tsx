@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Bell, Coins, Menu, Search } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
 
@@ -22,7 +22,19 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
   } = useKertasLoka();
 
   const [notifOpen, setNotifOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const unreadCount = profile.notifications.filter((n) => !n.read).length;
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/5 bg-[#1A1A1A]/95 px-4 backdrop-blur-md sm:px-6">
@@ -47,10 +59,11 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
         <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
+            ref={searchInputRef}
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari judul buku, penulis, atau genre..."
+            placeholder="Cari judul buku, penulis, atau genre... (Ctrl+K)"
             className="w-full rounded-md border border-white/10 bg-[#121212] py-1.5 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-amber-500/50 focus:outline-none sm:text-sm"
           />
         </div>

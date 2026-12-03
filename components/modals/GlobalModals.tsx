@@ -21,11 +21,22 @@ export function GlobalModals() {
     exportLibraryJson,
     importLibraryJson,
     profile,
+    updateProfile,
     books,
     totalAuthorWords,
     toastMessage,
   } = useKertasLoka();
   const levelInfo = getUserLevelInfo(profile.xp);
+  const readingHistory: Array<{ id: string; title: string; author: string; at: string }> =
+    typeof window !== 'undefined' && isStatsModalOpen
+      ? (() => {
+          try {
+            return JSON.parse(localStorage.getItem('kertasloka_reading_history_v2') || '[]');
+          } catch {
+            return [];
+          }
+        })()
+      : [];
 
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState(profile.penName || 'Penulis');
@@ -255,6 +266,18 @@ export function GlobalModals() {
 
               <div>
                 <label className="mb-1 block text-xs text-zinc-400">
+                  Nama Pena Penulis
+                </label>
+                <input
+                  type="text"
+                  value={profile.penName}
+                  onChange={(e) => updateProfile({ penName: e.target.value })}
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100 focus:border-amber-500/60 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
                   Target Kata Harian
                 </label>
                 <input
@@ -418,6 +441,22 @@ export function GlobalModals() {
                   ))}
                 </div>
               </div>
+
+              {readingHistory.length > 0 && (
+                <div className="rounded-md border border-white/10 bg-[#121212] p-3.5">
+                  <p className="mb-2 font-semibold text-zinc-200">Riwayat Bacaan Terakhir</p>
+                  <div className="space-y-1.5">
+                    {readingHistory.slice(0, 5).map((h) => (
+                      <div key={h.id} className="flex items-center justify-between text-[11px]">
+                        <span className="truncate text-zinc-300">
+                          {h.title} <span className="text-zinc-500">· {h.author}</span>
+                        </span>
+                        <span className="shrink-0 text-zinc-500">{h.at}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="mt-5 flex justify-end">

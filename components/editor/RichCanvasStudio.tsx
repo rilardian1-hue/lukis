@@ -3,21 +3,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Circle,
+  Contrast,
   Download,
   Eraser,
+  FlipHorizontal,
   Grid3x3,
   ImagePlus,
+  MessageCircle,
   Minus,
   PaintBucket,
   Pen,
   RotateCcw,
+  Sparkles,
   Square,
   Trash2,
   Type,
   X,
 } from 'lucide-react';
 
-type DrawTool = 'brush' | 'eraser' | 'line' | 'rect' | 'circle';
+type DrawTool = 'brush' | 'eraser' | 'line' | 'rect' | 'circle' | 'spray';
+const INK_SWATCHES = ['#18181b', '#dc2626', '#2563eb', '#d97706', '#059669', '#7c3aed'];
 
 interface RichCanvasStudioProps {
   onClose: () => void;
@@ -91,6 +96,18 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
     if (tool === 'brush' || tool === 'eraser') {
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
+      return;
+    }
+
+    if (tool === 'spray') {
+      ctx.fillStyle = color;
+      for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = Math.random() * brushSize * 3;
+        const sx = pos.x + Math.cos(angle) * radius;
+        const sy = pos.y + Math.sin(angle) * radius;
+        ctx.fillRect(sx, sy, 1.8, 1.8);
+      }
       return;
     }
 
@@ -173,6 +190,65 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
     pushHistory();
   };
 
+  const handleFlipHorizontal = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const temp = document.createElement('canvas');
+    temp.width = canvas.width;
+    temp.height = canvas.height;
+    temp.getContext('2d')?.drawImage(canvas, 0, 0);
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(temp, 0, 0);
+    ctx.restore();
+    pushHistory();
+  };
+
+  const handleMonochrome = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const avg = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const bw = avg > 175 ? 255 : avg < 95 ? 20 : avg;
+      d[i] = bw;
+      d[i + 1] = bw;
+      d[i + 2] = bw;
+    }
+    ctx.putImageData(img, 0, 0);
+    pushHistory();
+  };
+
+  const handleStampBubble = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#18181b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(220, 120, 95, 48, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(190, 164);
+    ctx.lineTo(165, 195);
+    ctx.lineTo(220, 168);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+    pushHistory();
+  };
+
   const handleDownloadPng = () => {
     if (!canvasRef.current) return;
     const a = document.createElement('a');
@@ -206,6 +282,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
         <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-white/10 pb-3 text-xs">
           {[
             { id: 'brush', label: 'Kuas', icon: Pen },
+            { id: 'spray', label: 'Bintang', icon: Sparkles },
             { id: 'eraser', label: 'Hapus', icon: Eraser },
             { id: 'line', label: 'Garis', icon: Minus },
             { id: 'rect', label: 'Panel', icon: Square },
@@ -228,6 +305,21 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
               </button>
             );
           })}
+
+          <div className="flex items-center gap-1">
+            {INK_SWATCHES.map((swatch) => (
+              <button
+                key={swatch}
+                type="button"
+                onClick={() => setColor(swatch)}
+                className={`h-6 w-6 rounded border ${
+                  color === swatch ? 'border-amber-400 ring-1 ring-amber-400' : 'border-white/20'
+                }`}
+                style={{ backgroundColor: swatch }}
+                title={`Tinta ${swatch}`}
+              />
+            ))}
+          </div>
 
           <input
             type="color"
@@ -267,6 +359,36 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           >
             <Grid3x3 className="h-3.5 w-3.5" />
             Grid 3x3
+          </button>
+
+          <button
+            type="button"
+            onClick={handleStampBubble}
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            title="Stempel Balon Dialog Manga"
+          >
+            <MessageCircle className="h-3.5 w-3.5" />
+            Stempel Balon
+          </button>
+
+          <button
+            type="button"
+            onClick={handleFlipHorizontal}
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            title="Balik Cermin Horizontal"
+          >
+            <FlipHorizontal className="h-3.5 w-3.5" />
+            Flip
+          </button>
+
+          <button
+            type="button"
+            onClick={handleMonochrome}
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            title="Filter Hitam-Putih Manga"
+          >
+            <Contrast className="h-3.5 w-3.5" />
+            Mono
           </button>
 
           <button
