@@ -1,427 +1,1071 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   BookOpen,
-  BookPlus,
   CheckCircle2,
-  FilePlus,
+  Copy,
+  Download,
+  FilePlus2,
+  Globe,
+  Lock,
+  MapPin,
+  Maximize2,
+  Minimize2,
+  Palette,
+  PenTool,
+  Plus,
+  Search,
+  Send,
   Trash2,
+  Unlock,
+  Users,
 } from 'lucide-react';
-import Sidebar from '@/components/layout/Sidebar';
+import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
 import {
-  MAX_CHARS_PER_PAGE,
-  MAX_LINES_PER_PAGE,
   estimateVisualLines,
   isPageOverflowing,
+  MAX_LINES_PER_PAGE,
   splitOverflowContent,
-  stripHtml,
 } from '@/lib/pagination';
+import {
+  COVER_GRADIENTS,
+  FONT_OPTIONS,
+  PAPER_BG_OPTIONS,
+  PAPER_LINE_OPTIONS,
+  stripHtmlToText,
+} from '@/lib/store';
+import type { Book, BookCategory, BookPage, BookStatus } from '@/lib/types';
 
-interface EditorPageItem {
-  id: string;
-  label: string;
-  type: 'front' | 'chapter' | 'back';
-  title: string;
-  content: string;
-}
-
-const DEFAULT_PAGES: EditorPageItem[] = [
-  {
-    id: 'p_1',
-    label: 'I',
-    type: 'front',
-    title: 'Halaman Judul Dalam',
-    content: '<p>Kronik Langit Kertas — Karya Raka Pratama</p>',
-  },
-  {
-    id: 'p_2',
-    label: 'II',
-    type: 'front',
-    title: 'Persembahan & Epigraf',
-    content:
-      '<p><i>Untuk siapa pun yang pernah melewati musim dingin yang panjang, dan akhirnya menemukan tempat untuk pulang.</i></p>',
-  },
-  {
-    id: 'p_3',
-    label: 'III',
-    type: 'front',
-    title: 'Kata Pengantar',
-    content:
-      '<p>Di balik tembok marmer hitam Kerajaan Valdris, hidup tidak pernah diukur dari seberapa besar harapan yang kau simpan, melainkan dari seberapa rapi kau menyembunyikan rahasiamu.</p>',
-  },
-  {
-    id: 'p_4',
-    label: '1',
-    type: 'chapter',
-    title: 'Bab 1 — Awal Perjalanan',
-    content:
-      '<p>Sepuluh tahun sebelum malam-malam tenang di lembah itu ada, hujan salju turun tanpa suara di pinggiran selatan Valdris.</p>',
-  },
-];
-
-const STORAGE_KEY = 'kertasloka_next_editor_pages_v1';
+type EditorTab = 'naskah' | 'kertas' | 'sampul' | 'dunia';
 
 export default function EditorPage() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [pages, setPages] = useState<EditorPageItem[]>(DEFAULT_PAGES);
-  const [activeIndex, setActiveIndex] = useState(3);
-  const [fontSize, setFontSize] = useState(16);
-  const [paperTheme, setPaperTheme] = useState<'sepia' | 'white' | 'dark'>('sepia');
+  const router = useRouter();
+  const {
+    books,
+    activeBook,
+    setActiveBookId,
+    updateBook,
+    publishBook,
+    deleteBook,
+    showToast,
+  } = useKertasLoka();
+
+  const [activeTab, setActiveTab] = useState<EditorTab>('naskah');
+  const [activePageIndex, setActivePageIndex] = useState(0);
+  const [pageSearch, setPageSearch] = useState('');
+  const [zenMode, setZenMode] = useState(false);
   const [overflowNotice, setOverflowNotice] = useState(false);
-  const [toastMsg, setToastMsg] = useState('');
+  const [splitModalOpen, setSplitModalOpen] = useState(false);
+  const [newCharName, setNewCharName] = useState('');
+  const [newCharRole, setNewCharRole] = useState('');
+  const [newCharDesc, setNewCharDesc] = useState('');
+  const [newLocName, setNewLocName] = useState('');
+  const [newLocType, setNewLocType] = useState('');
+  const [newLocDesc, setNewLocDesc] = useState('');
+  const [publishing, setPublishing] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setPages(parsed);
-        }
-      }
-    } catch (_) {}
-  }, []);
-
-  const persistPages = (nextPages: EditorPageItem[]) => {
-    setPages(nextPages);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextPages));
-    } catch (_) {}
-  };
-
-  const activePage = pages[activeIndex] || pages[0];
-  const plainText = stripHtml(activePage?.content || '');
-  const currentLines = estimateVisualLines(activePage?.content || '');
-  const isOverLimit = isPageOverflowing(activePage?.content || '');
-
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 3500);
-  };
-
-  const handleContentChange = (rawText: string) => {
-    const html = rawText
-      .split('\n')
-      .map((line) => `<p>${line}</p>`)
-      .join('');
-    const updated = pages.map((p, idx) =>
-      idx === activeIndex ? { ...p, content: html } : p
-    );
-    persistPages(updated);
-
-    if (isPageOverflowing(html)) {
-      setOverflowNotice(true);
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('bookId');
+    if (id && books.some((b) => b.id === id)) {
+      setActiveBookId(id);
     }
-  };
+  }, [books, setActiveBookId]);
 
-  const handleAutoSplit = (targetMode: 'page' | 'chapter') => {
-    if (!activePage) return;
-    const { currentHtml, overflowChunks } = splitOverflowContent(activePage.content);
-    if (overflowChunks.length === 0) {
+  const book: Book | null = activeBook;
+  const pages = book?.pages || [];
+  const safePageIndex = Math.min(activePageIndex, Math.max(0, pages.length - 1));
+  const currentPage: BookPage | undefined = pages[safePageIndex];
+
+  const plainText = useMemo(
+    () => (currentPage ? stripHtmlToText(currentPage.content) : ''),
+    [currentPage]
+  );
+
+  const visualLines = useMemo(
+    () => (currentPage ? estimateVisualLines(currentPage.content) : 0),
+    [currentPage]
+  );
+
+  const pageWords = useMemo(
+    () => (plainText ? plainText.split(/\s+/).filter(Boolean).length : 0),
+    [plainText]
+  );
+
+  useEffect(() => {
+    if (!currentPage) {
       setOverflowNotice(false);
       return;
     }
+    setOverflowNotice(isPageOverflowing(currentPage.content));
+  }, [currentPage]);
 
-    const updated = [...pages];
-    updated[activeIndex] = { ...activePage, content: currentHtml };
+  if (!book || !currentPage) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#121212] p-6 text-zinc-200">
+        <p className="font-serif text-xl">Belum ada buku aktif untuk diedit.</p>
+        <Link
+          href="/"
+          className="mt-4 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950"
+        >
+          Kembali ke Halaman Utama
+        </Link>
+      </div>
+    );
+  }
 
-    const baseChapNum =
-      pages.filter((p) => p.type === 'chapter' && /^Bab\s/i.test(p.title)).length + 1;
+  const updateCurrentPageContent = (nextPlain: string) => {
+    if (currentPage.locked) {
+      showToast('Halaman ini sedang dikunci.');
+      return;
+    }
+    const html = nextPlain
+      .split(/\n+/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => `<p>${line}</p>`)
+      .join('');
 
-    const newItems: EditorPageItem[] = overflowChunks.map((chunk, i) => {
-      const nextNum = updated.filter((p) => p.type === 'chapter').length + i + 1;
-      if (targetMode === 'chapter' && i === 0) {
-        return {
-          id: `p_${Date.now()}_${i}`,
-          label: String(nextNum),
-          type: 'chapter',
-          title: `Bab ${baseChapNum} — Bab Baru`,
-          content: chunk,
-        };
-      }
-      return {
-        id: `p_${Date.now()}_${i}`,
-        label: String(nextNum),
-        type: 'chapter',
-        title: `${activePage.title} (Lanjutan ${i + 1})`,
-        content: chunk,
-      };
-    });
+    const nextPages = pages.map((p, idx) =>
+      idx === safePageIndex ? { ...p, content: html } : p
+    );
+    updateBook({ ...book, pages: nextPages });
+  };
 
-    updated.splice(activeIndex + 1, 0, ...newItems);
-    persistPages(updated);
-    setActiveIndex(activeIndex + 1);
+  const handleApplySplit = (destination: 'next-page' | 'new-chapter') => {
+    const { currentHtml, overflowChunks } = splitOverflowContent(currentPage.content);
+    if (overflowChunks.length === 0) {
+      setSplitModalOpen(false);
+      return;
+    }
+
+    const updatedPages = [...pages];
+    updatedPages[safePageIndex] = { ...currentPage, content: currentHtml };
+
+    const chapterCount = pages.filter((p) => p.type === 'chapter').length;
+    const newPages: BookPage[] = overflowChunks.map((chunk, i) => ({
+      id: `p_${Date.now()}_${i}`,
+      label: String(chapterCount + i + 1),
+      type: 'chapter',
+      layout: 'text',
+      title:
+        destination === 'new-chapter'
+          ? `Bab ${chapterCount + i + 1} — Lanjutan`
+          : `${currentPage.title} (Hal. ${i + 2})`,
+      content: chunk,
+    }));
+
+    const insertAt = currentPage.type === 'back' ? safePageIndex : safePageIndex + 1;
+    updatedPages.splice(insertAt, 0, ...newPages);
+
+    updateBook({ ...book, pages: updatedPages });
+    setActivePageIndex(insertAt);
+    setSplitModalOpen(false);
     setOverflowNotice(false);
     showToast(
-      targetMode === 'chapter'
-        ? `Sisa teks dipindahkan ke Bab Baru (${newItems.length} halaman ditambahkan).`
-        : `Sisa teks otomatis dilanjutkan ke ${newItems.length} halaman berikutnya.`
+      destination === 'new-chapter'
+        ? `Teks berlebih dipindahkan ke ${newPages.length} Bab baru.`
+        : `Teks berlebih dilanjutkan ke ${newPages.length} Halaman berikutnya.`
     );
   };
 
-  const addPage = (mode: 'page' | 'chapter') => {
-    const chapPages = pages.filter((p) => p.type === 'chapter').length + 1;
-    const chapCount =
-      pages.filter((p) => p.type === 'chapter' && /^Bab\s/i.test(p.title)).length + 1;
-    const newPage: EditorPageItem = {
+  const handleAddPage = (asChapter: boolean) => {
+    const chapNums = pages.filter((p) => p.type === 'chapter').length;
+    const nextPage: BookPage = {
       id: `p_${Date.now()}`,
-      label: String(chapPages),
+      label: String(chapNums + 1),
       type: 'chapter',
-      title: mode === 'chapter' ? `Bab ${chapCount} — Judul Bab Baru` : `Halaman Lanjutan ${chapPages}`,
-      content: '<p></p>',
+      layout: book.category === 'Manga' ? 'manga-full' : 'text',
+      title: asChapter ? `Bab ${chapNums + 1} — Judul Baru` : `Halaman ${chapNums + 1}`,
+      content: '<p>Tulis lanjutan cerita di sini...</p>',
     };
-    const next = [...pages];
-    next.splice(activeIndex + 1, 0, newPage);
-    persistPages(next);
-    setActiveIndex(activeIndex + 1);
-    setOverflowNotice(false);
+    const backIdx = pages.findIndex((p) => p.type === 'back');
+    const insertAt = backIdx >= 0 ? backIdx : pages.length;
+    const nextPages = [...pages];
+    nextPages.splice(insertAt, 0, nextPage);
+    updateBook({ ...book, pages: nextPages });
+    setActivePageIndex(insertAt);
+    showToast(asChapter ? 'Bab baru ditambahkan.' : 'Halaman baru ditambahkan.');
   };
 
-  const deletePage = () => {
-    if (pages.length <= 1) return;
-    const next = pages.filter((_, idx) => idx !== activeIndex);
-    persistPages(next);
-    setActiveIndex(Math.max(0, activeIndex - 1));
-    setOverflowNotice(false);
+  const handleDuplicatePage = () => {
+    const clone: BookPage = {
+      ...currentPage,
+      id: `p_${Date.now()}`,
+      title: `${currentPage.title} (Salinan)`,
+      locked: false,
+    };
+    const nextPages = [...pages];
+    nextPages.splice(safePageIndex + 1, 0, clone);
+    updateBook({ ...book, pages: nextPages });
+    setActivePageIndex(safePageIndex + 1);
+    showToast('Halaman berhasil diduplikasi.');
   };
 
-  const plainEditorValue = (activePage?.content || '')
-    .replace(/<\/p>/gi, '\n')
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .trimEnd();
+  const handleMovePage = (dir: -1 | 1) => {
+    const target = safePageIndex + dir;
+    if (target < 0 || target >= pages.length) return;
+    const nextPages = [...pages];
+    const [moved] = nextPages.splice(safePageIndex, 1);
+    nextPages.splice(target, 0, moved);
+    updateBook({ ...book, pages: nextPages });
+    setActivePageIndex(target);
+  };
 
-  const paperBgClass =
-    paperTheme === 'white'
-      ? 'bg-white text-zinc-900'
-      : paperTheme === 'dark'
-        ? 'bg-[#18181b] text-zinc-100'
-        : 'bg-[#fbf5e6] text-[#2c2219]';
+  const handleDeletePage = () => {
+    if (pages.length <= 1) {
+      showToast('Minimal harus tersisa 1 halaman.');
+      return;
+    }
+    if (currentPage.locked) {
+      showToast('Buka kunci halaman terlebih dahulu sebelum menghapus.');
+      return;
+    }
+    const nextPages = pages.filter((_, idx) => idx !== safePageIndex);
+    updateBook({ ...book, pages: nextPages });
+    setActivePageIndex(Math.max(0, safePageIndex - 1));
+    showToast('Halaman dihapus.');
+  };
+
+  const handleToggleLock = () => {
+    const nextPages = pages.map((p, idx) =>
+      idx === safePageIndex ? { ...p, locked: !p.locked } : p
+    );
+    updateBook({ ...book, pages: nextPages });
+  };
+
+  const handleExportMarkdown = () => {
+    const md = [
+      `# ${book.title}`,
+      `Oleh: ${book.author} (${book.category} · ${book.genre})`,
+      '',
+      ...pages.map((p) => `## ${p.label}. ${p.title}\n\n${stripHtmlToText(p.content)}\n`),
+    ].join('\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Naskah Markdown (.md) berhasil diunduh.');
+  };
+
+  const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateBook({ ...book, coverImage: reader.result });
+        showToast('Gambar sampul berhasil diperbarui.');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePublishToggle = async () => {
+    setPublishing(true);
+    try {
+      await publishBook(book, !book.published);
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handleDeleteBook = async () => {
+    await deleteBook(book.id);
+    router.push('/');
+  };
+
+  const activePaperBg =
+    PAPER_BG_OPTIONS.find((x) => x.id === book.paperBg) || PAPER_BG_OPTIONS[1];
+  const activeFont =
+    FONT_OPTIONS.find((x) => x.id === book.fontFamily) || FONT_OPTIONS[0];
+
+  const filteredPages = pages
+    .map((p, idx) => ({ p, idx }))
+    .filter(({ p }) => {
+      if (!pageSearch.trim()) return true;
+      const q = pageSearch.toLowerCase();
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.label.toLowerCase().includes(q) ||
+        stripHtmlToText(p.content).toLowerCase().includes(q)
+      );
+    });
 
   return (
-    <div className="flex min-h-screen bg-[#121212] text-zinc-100">
-      <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        activeMenu="editor"
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topbar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/5 bg-[#1A1A1A] px-4 lg:px-8">
+    <div className="flex min-h-screen flex-col bg-[#121212] text-zinc-100">
+      {!zenMode && (
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1A1A1A] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Kembali</span>
+              Beranda
             </Link>
-            <h1 className="font-serif text-base font-semibold text-zinc-100">
-              Studio Penulisan Editorial
-            </h1>
+            <div>
+              <h1 className="font-serif text-base font-semibold text-zinc-100 sm:text-lg">
+                {book.title}
+              </h1>
+              <p className="text-[11px] text-zinc-400">
+                {book.category} · {pages.length} Halaman ·{' '}
+                <span className={book.published ? 'text-emerald-400' : 'text-amber-400'}>
+                  {book.published ? 'Terbit di Komunitas' : 'Draf Pribadi'}
+                </span>
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <select
-              value={paperTheme}
-              onChange={(e) => setPaperTheme(e.target.value as 'sepia' | 'white' | 'dark')}
-              aria-label="Tema kertas"
-              className="rounded-md border border-white/10 bg-[#121212] px-2.5 py-1.5 text-xs text-zinc-200"
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleExportMarkdown}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              title="Ekspor ke Markdown (.md)"
             >
-              <option value="sepia">Kertas Krem</option>
-              <option value="white">Kertas Putih</option>
-              <option value="dark">Kertas Gelap</option>
-            </select>
-            <select
-              value={fontSize}
-              onChange={(e) => setFontSize(Number(e.target.value))}
-              aria-label="Ukuran huruf"
-              className="rounded-md border border-white/10 bg-[#121212] px-2.5 py-1.5 text-xs text-zinc-200"
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Ekspor .MD</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setZenMode(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
             >
-              <option value={15}>15px</option>
-              <option value={16}>16px</option>
-              <option value={18}>18px</option>
-            </select>
+              <Maximize2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Mode Fokus</span>
+            </button>
+
             <Link
-              href="/reader"
-              className="inline-flex items-center gap-1.5 rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-500"
+              href={`/reader?bookId=${encodeURIComponent(book.id)}`}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/5"
             >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Baca 3D</span>
+              <BookOpen className="h-3.5 w-3.5 text-amber-500" />
+              Pratinjau 3D
             </Link>
+
+            <button
+              type="button"
+              onClick={handlePublishToggle}
+              disabled={publishing}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+                book.published
+                  ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+                  : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
+              }`}
+            >
+              {book.published ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Terbit (Kembalikan ke Draf)
+                </>
+              ) : (
+                <>
+                  <Send className="h-3.5 w-3.5" />
+                  Terbitkan ke Komunitas
+                </>
+              )}
+            </button>
           </div>
         </header>
+      )}
 
-        <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-6 p-4 lg:grid-cols-12 lg:p-8">
-          {/* Left Page Navigator */}
-          <aside className="space-y-3 rounded-lg border border-white/5 bg-[#1A1A1A] p-4 lg:col-span-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Halaman ({pages.length})
-              </span>
-              <button
-                type="button"
-                onClick={deletePage}
-                className="rounded p-1 text-zinc-400 hover:bg-white/5 hover:text-rose-400"
-                title="Hapus Halaman"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => addPage('page')}
-                className="inline-flex items-center justify-center gap-1 rounded-md border border-white/10 bg-[#1E1E1E] py-1.5 text-xs font-medium text-zinc-200 hover:border-amber-500/50 cursor-pointer"
-              >
-                <FilePlus className="h-3.5 w-3.5 text-amber-500" />
-                <span>+ Halaman</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => addPage('chapter')}
-                className="inline-flex items-center justify-center gap-1 rounded-md border border-white/10 bg-[#1E1E1E] py-1.5 text-xs font-medium text-zinc-200 hover:border-amber-500/50 cursor-pointer"
-              >
-                <BookPlus className="h-3.5 w-3.5 text-amber-500" />
-                <span>+ Bab Baru</span>
-              </button>
-            </div>
-
-            <div className="max-h-[520px] space-y-1 overflow-y-auto pr-1">
-              {pages.map((p, idx) => (
+      {!zenMode && (
+        <div className="border-b border-white/5 bg-[#161616] px-4 sm:px-6">
+          <div className="flex items-center gap-6 overflow-x-auto">
+            {[
+              { id: 'naskah', label: 'Naskah & Halaman', icon: PenTool },
+              { id: 'kertas', label: 'Kertas & Gaya', icon: Palette },
+              { id: 'sampul', label: 'Sampul & Info', icon: Globe },
+              { id: 'dunia', label: 'Karakter & Dunia', icon: Users },
+            ].map((t) => {
+              const Icon = t.icon;
+              const active = activeTab === t.id;
+              return (
                 <button
-                  key={p.id}
+                  key={t.id}
                   type="button"
-                  onClick={() => {
-                    setActiveIndex(idx);
-                    setOverflowNotice(isPageOverflowing(p.content));
-                  }}
-                  className={`flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
-                    idx === activeIndex
-                      ? 'bg-amber-600/15 font-semibold text-amber-400'
-                      : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200'
+                  onClick={() => setActiveTab(t.id as EditorTab)}
+                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3 text-xs font-medium transition ${
+                    active
+                      ? 'border-amber-500 text-amber-400'
+                      : 'border-transparent text-zinc-400 hover:text-zinc-200'
                   }`}
                 >
-                  <span className="min-w-[2rem] rounded bg-white/5 px-1.5 py-0.5 text-center font-mono text-[10px]">
-                    {p.label}
-                  </span>
-                  <span className="truncate">{p.title}</span>
+                  <Icon className="h-3.5 w-3.5" />
+                  {t.label}
                 </button>
-              ))}
-            </div>
-          </aside>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
-          {/* Right Paper Sheet with Fixed Physical Page Capacity */}
-          <section className="space-y-4 lg:col-span-9">
-            {/* Page Meta & Capacity Indicator */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#1A1A1A] p-3.5">
-              <input
-                type="text"
-                value={activePage?.title || ''}
-                onChange={(e) => {
-                  const updated = pages.map((p, idx) =>
-                    idx === activeIndex ? { ...p, title: e.target.value } : p
+      {activeTab === 'naskah' && (
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:flex-row">
+          {!zenMode && (
+            <aside className="w-full shrink-0 rounded-lg border border-white/5 bg-[#1A1A1A] p-4 lg:w-72">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Daftar Halaman ({pages.length})
+                </h2>
+                <div className="flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleAddPage(false)}
+                    className="rounded border border-white/10 px-2 py-1 text-[11px] text-zinc-200 hover:bg-white/5"
+                    title="Tambah Halaman"
+                  >
+                    + Hal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleAddPage(true)}
+                    className="rounded bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-400 hover:bg-amber-500/25"
+                    title="Tambah Bab Baru"
+                  >
+                    + Bab
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative mb-3">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                <input
+                  type="text"
+                  value={pageSearch}
+                  onChange={(e) => setPageSearch(e.target.value)}
+                  placeholder="Cari halaman..."
+                  className="w-full rounded-md border border-white/10 bg-[#121212] py-1.5 pl-8 pr-2.5 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none"
+                />
+              </div>
+
+              <div className="max-h-[420px] space-y-1.5 overflow-y-auto pr-1">
+                {filteredPages.map(({ p, idx }) => {
+                  const active = idx === safePageIndex;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setActivePageIndex(idx)}
+                      className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition ${
+                        active
+                          ? 'border border-amber-500/40 bg-amber-500/10 text-amber-300'
+                          : 'border border-transparent bg-[#121212] text-zinc-300 hover:bg-white/5'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <span className="mr-1.5 text-[10px] font-semibold text-zinc-500">
+                          {p.label}.
+                        </span>
+                        <span className="truncate">{p.title}</span>
+                      </div>
+                      {p.locked && <Lock className="h-3 w-3 shrink-0 text-amber-500" />}
+                    </button>
                   );
-                  persistPages(updated);
-                }}
-                className="min-w-[220px] flex-1 rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-sm font-semibold text-zinc-100 focus:border-amber-500/60 focus:outline-none"
-              />
+                })}
+              </div>
+            </aside>
+          )}
 
-              <div className="flex items-center gap-3 text-xs">
-                <span
-                  className={`inline-flex items-center gap-1.5 font-medium ${
-                    isOverLimit ? 'text-amber-400' : 'text-emerald-400'
-                  }`}
+          <section className="flex flex-1 flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#1A1A1A] px-4 py-3">
+              <div className="flex flex-1 items-center gap-2">
+                <input
+                  type="text"
+                  value={currentPage.label}
+                  onChange={(e) => {
+                    const nextPages = pages.map((p, idx) =>
+                      idx === safePageIndex ? { ...p, label: e.target.value } : p
+                    );
+                    updateBook({ ...book, pages: nextPages });
+                  }}
+                  className="w-14 rounded border border-white/10 bg-[#121212] px-2 py-1 text-center text-xs text-amber-400 focus:border-amber-500/50 focus:outline-none"
+                  title="Nomor/Label Halaman"
+                />
+                <input
+                  type="text"
+                  value={currentPage.title}
+                  onChange={(e) => {
+                    const nextPages = pages.map((p, idx) =>
+                      idx === safePageIndex ? { ...p, title: e.target.value } : p
+                    );
+                    updateBook({ ...book, pages: nextPages });
+                  }}
+                  className="flex-1 rounded border border-white/10 bg-[#121212] px-3 py-1 text-sm font-medium text-zinc-100 focus:border-amber-500/50 focus:outline-none"
+                  placeholder="Judul halaman atau bab..."
+                />
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleMovePage(-1)}
+                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  title="Geser Naik"
                 >
-                  {isOverLimit ? (
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                  ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                  )}
-                  <span>
-                    {currentLines} / {MAX_LINES_PER_PAGE} baris · {plainText.length} / {MAX_CHARS_PER_PAGE} kar
-                  </span>
-                </span>
+                  <ArrowUp className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMovePage(1)}
+                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  title="Geser Turun"
+                >
+                  <ArrowDown className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDuplicatePage}
+                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  title="Duplikat Halaman"
+                >
+                  <Copy className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleLock}
+                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-amber-400"
+                  title={currentPage.locked ? 'Buka Kunci Halaman' : 'Kunci Halaman'}
+                >
+                  {currentPage.locked ? <Lock className="h-4 w-4 text-amber-400" /> : <Unlock className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeletePage}
+                  className="rounded p-1.5 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-400"
+                  title="Hapus Halaman"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+                {zenMode && (
+                  <button
+                    type="button"
+                    onClick={() => setZenMode(false)}
+                    className="ml-2 inline-flex items-center gap-1 rounded border border-white/15 px-2.5 py-1 text-xs text-zinc-200 hover:bg-white/5"
+                  >
+                    <Minimize2 className="h-3.5 w-3.5" />
+                    Keluar Fokus
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* Overflow Warning Notification Banner */}
             {overflowNotice && (
-              <div
-                role="alert"
-                className="flex flex-col justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 sm:flex-row sm:items-center"
-              >
-                <div className="space-y-1">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-amber-400">
-                    <AlertTriangle className="h-4 w-4 shrink-0" />
-                    <span>Teks Melebihi Batas 1 Halaman Buku</span>
-                  </p>
-                  <p className="text-xs text-zinc-300">
-                    Naskah Anda melebihi kapasitas 1 halaman fisik (±{MAX_LINES_PER_PAGE} baris). Apakah ingin otomatis melanjutkan sisa teks ke halaman berikutnya atau menjadikannya Bab Baru?
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+                <div className="flex items-center gap-2.5">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                  <span>
+                    Teks di halaman ini melebihi batas <strong>{MAX_LINES_PER_PAGE} baris</strong>{' '}
+                    ({visualLines} baris terdeteksi). Pilih apakah ingin dilanjutkan ke halaman
+                    berikutnya atau dipisah menjadi bab baru.
+                  </span>
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleAutoSplit('page')}
-                    className="rounded-md bg-amber-600 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-500 cursor-pointer"
-                  >
-                    Lanjutkan ke Halaman Berikutnya
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleAutoSplit('chapter')}
-                    className="rounded-md border border-amber-500/40 px-3 py-1.5 text-xs font-semibold text-amber-300 hover:bg-amber-500/15 cursor-pointer"
-                  >
-                    Jadikan Bab Baru
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setOverflowNotice(false)}
-                    className="px-2 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
-                  >
-                    Tutup
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setSplitModalOpen(true)}
+                  className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+                >
+                  Pilih Tujuan Lanjutan
+                </button>
               </div>
             )}
 
-            {/* Physical Book Sheet (Fixed Height Matching Reference) */}
-            <div className={`mx-auto max-w-3xl rounded-lg border border-white/10 p-8 shadow-xl sm:p-12 ${paperBgClass}`}>
-              <div className="mb-4 flex items-center justify-between border-b border-current/15 pb-2 text-xs opacity-60">
-                <span>{activePage?.title}</span>
-                <span className="font-mono">Hal. {activePage?.label}</span>
+            <div
+              className="relative mx-auto w-full max-w-2xl rounded-lg border p-6 shadow-xl sm:p-10"
+              style={{
+                backgroundColor: activePaperBg.bg,
+                color: activePaperBg.text,
+                borderColor: activePaperBg.border,
+                fontFamily: activeFont.css,
+              }}
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-current/10 pb-2 text-[11px] opacity-60">
+                <span>{currentPage.title}</span>
+                <span>
+                  {visualLines}/{MAX_LINES_PER_PAGE} baris · {pageWords} kata
+                </span>
               </div>
 
               <textarea
-                value={plainEditorValue}
-                onChange={(e) => handleContentChange(e.target.value)}
-                spellCheck={false}
-                placeholder="Mulai menulis atau tempel (paste) cerita Anda di sini. Jika melebihi batas 1 halaman, sistem akan memberi pilihan lanjut ke halaman atau bab baru..."
-                className="h-[620px] w-full resize-none bg-transparent font-serif leading-[1.8] outline-none placeholder:opacity-45"
-                style={{ fontSize: `${fontSize}px` }}
+                ref={textareaRef}
+                value={plainText}
+                onChange={(e) => updateCurrentPageContent(e.target.value)}
+                readOnly={currentPage.locked}
+                rows={22}
+                placeholder="Mulai mengetik naskah Anda di lembar kertas ini..."
+                className="w-full resize-none bg-transparent outline-none"
+                style={{
+                  fontSize: `${book.fontSize || 17}px`,
+                  lineHeight: book.lineHeight || 1.75,
+                  backgroundImage:
+                    book.paperLines === 'lined'
+                      ? 'repeating-linear-gradient(transparent, transparent 29px, rgba(120,113,108,0.18) 30px)'
+                      : book.paperLines === 'grid'
+                        ? 'linear-gradient(to right, rgba(120,113,108,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,113,108,0.12) 1px, transparent 1px)'
+                        : undefined,
+                  backgroundSize: book.paperLines === 'grid' ? '24px 24px' : undefined,
+                }}
               />
 
-              <div className="mt-3 text-center font-mono text-[11px] opacity-50">
-                — {activePage?.label} —
+              <div className="mt-4 flex items-center justify-between border-t border-current/10 pt-2 text-[11px] opacity-60">
+                <span>{book.title}</span>
+                <span>— {currentPage.label} —</span>
               </div>
             </div>
           </section>
-        </main>
-      </div>
+        </div>
+      )}
 
-      {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-md border border-amber-500/40 bg-[#1A1A1A] px-4 py-2.5 text-xs font-medium text-amber-400 shadow-lg">
-          {toastMsg}
+      {activeTab === 'kertas' && (
+        <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
+          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
+            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+              Latar Belakang Kertas
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {PAPER_BG_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateBook({ ...book, paperBg: opt.id })}
+                  className={`rounded-md border p-3 text-left text-xs transition ${
+                    book.paperBg === opt.id
+                      ? 'border-amber-500 ring-1 ring-amber-500/40'
+                      : 'border-white/10 hover:border-white/25'
+                  }`}
+                  style={{ backgroundColor: opt.bg, color: opt.text }}
+                >
+                  <p className="font-medium">{opt.label}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
+            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+              Garis &amp; Pola Kertas
+            </h2>
+            <div className="mt-3 flex flex-wrap gap-2.5">
+              {PAPER_LINE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => updateBook({ ...book, paperLines: opt.id })}
+                  className={`rounded-md border px-3.5 py-2 text-xs font-medium transition ${
+                    book.paperLines === opt.id
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-400'
+                      : 'border-white/10 bg-[#121212] text-zinc-300 hover:bg-white/5'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5 space-y-4">
+            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+              Tipografi Buku
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Jenis Huruf (Font)</label>
+                <select
+                  value={book.fontFamily || 'Playfair Display'}
+                  onChange={(e) => updateBook({ ...book, fontFamily: e.target.value })}
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-xs text-zinc-100"
+                >
+                  {FONT_OPTIONS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Ukuran Huruf ({book.fontSize || 17}px)
+                </label>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateBook({ ...book, fontSize: Math.max(13, (book.fontSize || 17) - 1) })
+                    }
+                    className="rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs hover:bg-white/5"
+                  >
+                    A-
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateBook({ ...book, fontSize: Math.min(26, (book.fontSize || 17) + 1) })
+                    }
+                    className="rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs hover:bg-white/5"
+                  >
+                    A+
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'sampul' && (
+        <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
+          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5 space-y-4">
+            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+              Informasi &amp; Sampul Buku
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Judul Buku</label>
+                <input
+                  type="text"
+                  value={book.title}
+                  onChange={(e) => updateBook({ ...book, title: e.target.value })}
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Nama Penulis</label>
+                <input
+                  type="text"
+                  value={book.author}
+                  onChange={(e) => updateBook({ ...book, author: e.target.value })}
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Format</label>
+                <select
+                  value={book.category}
+                  onChange={(e) => updateBook({ ...book, category: e.target.value as BookCategory })}
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                >
+                  <option value="Novel">Novel</option>
+                  <option value="Light Novel">Light Novel</option>
+                  <option value="Manga">Manga</option>
+                  <option value="Cerpen">Cerpen</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Status Seri</label>
+                <select
+                  value={book.status}
+                  onChange={(e) => updateBook({ ...book, status: e.target.value as BookStatus })}
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                >
+                  <option value="On-Going">On-Going</option>
+                  <option value="Tamat">Tamat</option>
+                  <option value="Hiatus">Hiatus</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">Sinopsis</label>
+              <textarea
+                rows={3}
+                value={book.synopsis}
+                onChange={(e) => updateBook({ ...book, synopsis: e.target.value })}
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs text-zinc-400">
+                Warna Gradien Sampul atau Unggah Gambar
+              </label>
+              <div className="flex flex-wrap items-center gap-2.5">
+                {COVER_GRADIENTS.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() =>
+                      updateBook({
+                        ...book,
+                        coverGradient: g.css,
+                        coverColor: g.hex,
+                        coverImage: undefined,
+                      })
+                    }
+                    className={`h-9 w-12 rounded-md border ${
+                      book.coverGradient === g.css && !book.coverImage
+                        ? 'border-amber-400 ring-2 ring-amber-500/40'
+                        : 'border-white/15'
+                    }`}
+                    style={{ background: g.css }}
+                    title={g.label}
+                  />
+                ))}
+                <label className="cursor-pointer rounded-md border border-white/15 bg-[#121212] px-3 py-2 text-xs text-zinc-300 hover:bg-white/5">
+                  Unggah Cover
+                  <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div className="border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={handleDeleteBook}
+                className="inline-flex items-center gap-1.5 rounded-md border border-rose-500/30 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-400 hover:bg-rose-500/20"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Hapus Buku Permanen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'dunia' && (
+        <div className="mx-auto grid w-full max-w-4xl gap-6 p-6 md:grid-cols-2">
+          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
+            <div className="mb-3 flex items-center gap-2 text-amber-500">
+              <Users className="h-4 w-4" />
+              <h2 className="font-serif text-lg font-semibold text-zinc-100">
+                Karakter &amp; Tokoh
+              </h2>
+            </div>
+
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={newCharName}
+                onChange={(e) => setNewCharName(e.target.value)}
+                placeholder="Nama tokoh..."
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+              />
+              <input
+                type="text"
+                value={newCharRole}
+                onChange={(e) => setNewCharRole(e.target.value)}
+                placeholder="Peran (Protagonis, Antagonis...)"
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+              />
+              <input
+                type="text"
+                value={newCharDesc}
+                onChange={(e) => setNewCharDesc(e.target.value)}
+                placeholder="Deskripsi singkat..."
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newCharName.trim()) return;
+                  const next = [
+                    ...(book.characters || []),
+                    {
+                      id: `ch_${Date.now()}`,
+                      name: newCharName.trim(),
+                      role: newCharRole.trim() || 'Tokoh',
+                      trait: '',
+                      description: newCharDesc.trim(),
+                    },
+                  ];
+                  updateBook({ ...book, characters: next });
+                  setNewCharName('');
+                  setNewCharRole('');
+                  setNewCharDesc('');
+                }}
+                className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Tambah Tokoh
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              {(book.characters || []).map((ch) => (
+                <div
+                  key={ch.id}
+                  className="flex items-start justify-between rounded-md border border-white/5 bg-[#121212] p-2.5 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-zinc-100">
+                      {ch.name} <span className="text-amber-500">· {ch.role}</span>
+                    </p>
+                    {ch.description && <p className="mt-0.5 text-zinc-400">{ch.description}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateBook({
+                        ...book,
+                        characters: (book.characters || []).filter((x) => x.id !== ch.id),
+                      })
+                    }
+                    className="text-zinc-500 hover:text-rose-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
+            <div className="mb-3 flex items-center gap-2 text-amber-500">
+              <MapPin className="h-4 w-4" />
+              <h2 className="font-serif text-lg font-semibold text-zinc-100">
+                Lokasi &amp; Dunia Cerita
+              </h2>
+            </div>
+
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={newLocName}
+                onChange={(e) => setNewLocName(e.target.value)}
+                placeholder="Nama lokasi..."
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+              />
+              <input
+                type="text"
+                value={newLocType}
+                onChange={(e) => setNewLocType(e.target.value)}
+                placeholder="Jenis (Kota, Hutan, Akademi...)"
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+              />
+              <input
+                type="text"
+                value={newLocDesc}
+                onChange={(e) => setNewLocDesc(e.target.value)}
+                placeholder="Suasana & catatan dunia..."
+                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  if (!newLocName.trim()) return;
+                  const next = [
+                    ...(book.locations || []),
+                    {
+                      id: `loc_${Date.now()}`,
+                      name: newLocName.trim(),
+                      type: newLocType.trim() || 'Lokasi',
+                      atmosphere: '',
+                      description: newLocDesc.trim(),
+                    },
+                  ];
+                  updateBook({ ...book, locations: next });
+                  setNewLocName('');
+                  setNewLocType('');
+                  setNewLocDesc('');
+                }}
+                className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Tambah Lokasi
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-2">
+              {(book.locations || []).map((loc) => (
+                <div
+                  key={loc.id}
+                  className="flex items-start justify-between rounded-md border border-white/5 bg-[#121212] p-2.5 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-zinc-100">
+                      {loc.name} <span className="text-amber-500">· {loc.type}</span>
+                    </p>
+                    {loc.description && <p className="mt-0.5 text-zinc-400">{loc.description}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateBook({
+                        ...book,
+                        locations: (book.locations || []).filter((x) => x.id !== loc.id),
+                      })
+                    }
+                    className="text-zinc-500 hover:text-rose-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {splitModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-md rounded-lg border border-white/10 bg-[#1A1A1A] p-6 shadow-2xl">
+            <h3 className="font-serif text-xl font-semibold text-zinc-100">
+              Pindahkan Teks yang Melebihi Batas
+            </h3>
+            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+              Naskah pada halaman ini melebihi kapasitas {MAX_LINES_PER_PAGE} baris kertas buku.
+              Tentukan ke mana sisa teks akan ditempatkan:
+            </p>
+
+            <div className="mt-4 space-y-2.5">
+              <button
+                type="button"
+                onClick={() => handleApplySplit('next-page')}
+                className="flex w-full items-start gap-3 rounded-md border border-white/10 bg-[#121212] p-3 text-left hover:border-amber-500/50"
+              >
+                <FilePlus2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <div>
+                  <p className="text-xs font-semibold text-zinc-100">
+                    Lanjutkan di Halaman Berikutnya
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-zinc-400">
+                    Cocok jika adegan masih berada dalam bab yang sama.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleApplySplit('new-chapter')}
+                className="flex w-full items-start gap-3 rounded-md border border-white/10 bg-[#121212] p-3 text-left hover:border-amber-500/50"
+              >
+                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <div>
+                  <p className="text-xs font-semibold text-zinc-100">
+                    Buat sebagai Bab Baru
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-zinc-400">
+                    Cocok jika teks hasil tempel memuat awal bab baru.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSplitModalOpen(false)}
+                className="rounded-md border border-white/15 px-3.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              >
+                Batal
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
   );
 }
-

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
+import { GlobalModals } from '@/components/modals/GlobalModals';
+import { KertasLokaProvider } from '@/components/providers/KertasLokaProvider';
 import './globals.css';
 
 const playfair = Playfair_Display({
@@ -30,7 +32,10 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${playfair.variable} ${jakarta.variable} dark`}>
       <body className="min-h-screen bg-[#121212] font-sans text-zinc-100 antialiased selection:bg-amber-500/20 selection:text-amber-400">
-        {children}
+        <KertasLokaProvider>
+          {children}
+          <GlobalModals />
+        </KertasLokaProvider>
       </body>
     </html>
   );
