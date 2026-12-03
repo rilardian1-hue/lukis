@@ -8,12 +8,16 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
+  Bold,
   BookOpen,
+  Brush,
   CheckCircle2,
   Copy,
   Download,
   FilePlus2,
   Globe,
+  ImagePlus,
+  Italic,
   Lock,
   MapPin,
   Maximize2,
@@ -21,12 +25,19 @@ import {
   Palette,
   PenTool,
   Plus,
+  Printer,
+  Quote,
   Search,
   Send,
+  Sparkles,
   Trash2,
+  Underline,
   Unlock,
   Users,
+  Wand2,
 } from 'lucide-react';
+import { RichCanvasStudio } from '@/components/editor/RichCanvasStudio';
+import { WriterToolkitModal } from '@/components/editor/WriterToolkitModal';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
 import {
   estimateVisualLines,
@@ -39,6 +50,7 @@ import {
   FONT_OPTIONS,
   PAPER_BG_OPTIONS,
   PAPER_LINE_OPTIONS,
+  sanitizeHtml,
   stripHtmlToText,
 } from '@/lib/store';
 import type { Book, BookCategory, BookPage, BookStatus } from '@/lib/types';
@@ -54,6 +66,7 @@ export default function EditorPage() {
     updateBook,
     publishBook,
     deleteBook,
+    settings,
     showToast,
   } = useKertasLoka();
 
@@ -63,6 +76,8 @@ export default function EditorPage() {
   const [zenMode, setZenMode] = useState(false);
   const [overflowNotice, setOverflowNotice] = useState(false);
   const [splitModalOpen, setSplitModalOpen] = useState(false);
+  const [canvasOpen, setCanvasOpen] = useState(false);
+  const [toolkitOpen, setToolkitOpen] = useState(false);
   const [newCharName, setNewCharName] = useState('');
   const [newCharRole, setNewCharRole] = useState('');
   const [newCharDesc, setNewCharDesc] = useState('');
@@ -70,7 +85,7 @@ export default function EditorPage() {
   const [newLocType, setNewLocType] = useState('');
   const [newLocDesc, setNewLocDesc] = useState('');
   const [publishing, setPublishing] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const editorRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -85,6 +100,14 @@ export default function EditorPage() {
   const pages = book?.pages || [];
   const safePageIndex = Math.min(activePageIndex, Math.max(0, pages.length - 1));
   const currentPage: BookPage | undefined = pages[safePageIndex];
+
+  useEffect(() => {
+    if (!editorRef.current || !currentPage) return;
+    const clean = sanitizeHtml(currentPage.content || '');
+    if (editorRef.current.innerHTML !== clean) {
+      editorRef.current.innerHTML = clean;
+    }
+  }, [currentPage?.id, safePageIndex]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const plainText = useMemo(
     () => (currentPage ? stripHtmlToText(currentPage.content) : ''),
@@ -123,22 +146,73 @@ export default function EditorPage() {
     );
   }
 
-  const updateCurrentPageContent = (nextPlain: string) => {
+  const commitEditorHtml = (rawHtml: string) => {
     if (currentPage.locked) {
       showToast('Halaman ini sedang dikunci.');
       return;
     }
-    const html = nextPlain
-      .split(/\n+/)
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((line) => `<p>${line}</p>`)
-      .join('');
-
+    const clean = sanitizeHtml(rawHtml);
     const nextPages = pages.map((p, idx) =>
-      idx === safePageIndex ? { ...p, content: html } : p
+      idx === safePageIndex ? { ...p, content: clean } : p
     );
     updateBook({ ...book, pages: nextPages });
+  };
+
+  const execFormat = (cmd: string, val?: string) => {
+    if (currentPage.locked) {
+      showToast('Halaman sedang dikunci.');
+      return;
+    }
+    editorRef.current?.focus();
+    document.execCommand(cmd, false, val);
+    if (editorRef.current) {
+      commitEditorHtml(editorRef.current.innerHTML);
+    }
+  };
+
+  const insertHtmlAtCursor = (htmlSnippet: string) => {
+    if (currentPage.locked) {
+      showToast('Halaman sedang dikunci.');
+      return;
+    }
+    if (editorRef.current) {
+      editorRef.current.focus();
+      document.execCommand('insertHTML', false, htmlSnippet);
+      commitEditorHtml(editorRef.current.innerHTML);
+    } else {
+      commitEditorHtml(`${currentPage.content}${htmlSnippet}`);
+    }
+  };
+
+  const handleInsertImageDataUrl = (dataUrl: string) => {
+    insertHtmlAtCursor(
+      `<p style="text-align:center;margin:12px 0;"><img src="${dataUrl}" alt="Ilustrasi" style="max-width:100%;border-radius:6px;" /></p><p></p>`
+    );
+    showToast('Gambar berhasil disisipkan ke halaman.');
+  };
+
+  const handleUploadPageImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        handleInsertImageDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleReplaceInPage = (find: string, replaceWith: string): number => {
+    const escaped = find.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(escaped, 'g');
+    const matches = currentPage.content.match(regex);
+    if (!matches) return 0;
+    const updatedHtml = currentPage.content.replace(regex, replaceWith);
+    if (editorRef.current) editorRef.current.innerHTML = updatedHtml;
+    commitEditorHtml(updatedHtml);
+    return matches.length;
   };
 
   const handleApplySplit = (destination: 'next-page' | 'new-chapter') => {
@@ -150,6 +224,7 @@ export default function EditorPage() {
 
     const updatedPages = [...pages];
     updatedPages[safePageIndex] = { ...currentPage, content: currentHtml };
+    if (editorRef.current) editorRef.current.innerHTML = currentHtml;
 
     const chapterCount = pages.filter((p) => p.type === 'chapter').length;
     const newPages: BookPage[] = overflowChunks.map((chunk, i) => ({
@@ -260,6 +335,24 @@ export default function EditorPage() {
     showToast('Naskah Markdown (.md) berhasil diunduh.');
   };
 
+  const handleExportTxt = () => {
+    const txt = [
+      book.title.toUpperCase(),
+      `Oleh: ${book.author}`,
+      '====================================',
+      '',
+      ...pages.map((p) => `${p.label}. ${p.title}\n\n${stripHtmlToText(p.content)}\n\n`),
+    ].join('\n');
+    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${book.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Naskah Teks (.txt) berhasil diunduh.');
+  };
+
   const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -304,6 +397,8 @@ export default function EditorPage() {
       );
     });
 
+  const readTimeMin = Math.max(1, Math.ceil(pageWords / 200));
+
   return (
     <div className="flex min-h-screen flex-col bg-[#121212] text-zinc-100">
       {!zenMode && (
@@ -332,21 +427,57 @@ export default function EditorPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setToolkitOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-400 hover:bg-amber-500/20"
+            >
+              <Wand2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Alat Penulis</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCanvasOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/5"
+            >
+              <Brush className="h-3.5 w-3.5 text-amber-500" />
+              <span className="hidden sm:inline">Kanvas Manga</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleExportMarkdown}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
               title="Ekspor ke Markdown (.md)"
             >
               <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Ekspor .MD</span>
+              <span className="hidden md:inline">.MD</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportTxt}
+              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
+              title="Ekspor ke Teks Polos (.txt)"
+            >
+              .TXT
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
+              title="Cetak / Simpan PDF"
+            >
+              <Printer className="h-3.5 w-3.5" />
             </button>
 
             <button
               type="button"
               onClick={() => setZenMode(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              title="Mode Fokus"
             >
               <Maximize2 className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Mode Fokus</span>
             </button>
 
             <Link
@@ -354,7 +485,7 @@ export default function EditorPage() {
               className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/5"
             >
               <BookOpen className="h-3.5 w-3.5 text-amber-500" />
-              Pratinjau 3D
+              Baca 3D
             </Link>
 
             <button
@@ -370,12 +501,12 @@ export default function EditorPage() {
               {book.published ? (
                 <>
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Terbit (Kembalikan ke Draf)
+                  Terbit
                 </>
               ) : (
                 <>
                   <Send className="h-3.5 w-3.5" />
-                  Terbitkan ke Komunitas
+                  Terbitkan
                 </>
               )}
             </button>
@@ -427,7 +558,6 @@ export default function EditorPage() {
                     type="button"
                     onClick={() => handleAddPage(false)}
                     className="rounded border border-white/10 px-2 py-1 text-[11px] text-zinc-200 hover:bg-white/5"
-                    title="Tambah Halaman"
                   >
                     + Hal
                   </button>
@@ -435,7 +565,6 @@ export default function EditorPage() {
                     type="button"
                     onClick={() => handleAddPage(true)}
                     className="rounded bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-400 hover:bg-amber-500/25"
-                    title="Tambah Bab Baru"
                   >
                     + Bab
                   </button>
@@ -481,7 +610,7 @@ export default function EditorPage() {
             </aside>
           )}
 
-          <section className="flex flex-1 flex-col gap-4">
+          <section className="flex flex-1 flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#1A1A1A] px-4 py-3">
               <div className="flex flex-1 items-center gap-2">
                 <input
@@ -493,8 +622,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="w-14 rounded border border-white/10 bg-[#121212] px-2 py-1 text-center text-xs text-amber-400 focus:border-amber-500/50 focus:outline-none"
-                  title="Nomor/Label Halaman"
+                  className="w-14 rounded border border-white/10 bg-[#121212] px-2 py-1 text-center text-xs text-amber-400"
                 />
                 <input
                   type="text"
@@ -505,12 +633,12 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="flex-1 rounded border border-white/10 bg-[#121212] px-3 py-1 text-sm font-medium text-zinc-100 focus:border-amber-500/50 focus:outline-none"
+                  className="flex-1 rounded border border-white/10 bg-[#121212] px-3 py-1 text-sm font-medium text-zinc-100"
                   placeholder="Judul halaman atau bab..."
                 />
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => handleMovePage(-1)}
@@ -539,7 +667,7 @@ export default function EditorPage() {
                   type="button"
                   onClick={handleToggleLock}
                   className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-amber-400"
-                  title={currentPage.locked ? 'Buka Kunci Halaman' : 'Kunci Halaman'}
+                  title={currentPage.locked ? 'Buka Kunci' : 'Kunci Halaman'}
                 >
                   {currentPage.locked ? <Lock className="h-4 w-4 text-amber-400" /> : <Unlock className="h-4 w-4" />}
                 </button>
@@ -564,14 +692,78 @@ export default function EditorPage() {
               </div>
             </div>
 
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/5 bg-[#1A1A1A] px-3 py-2 text-xs">
+              <button
+                type="button"
+                onClick={() => execFormat('bold')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Tebal (Bold)"
+              >
+                <Bold className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('italic')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Miring (Italic)"
+              >
+                <Italic className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('underline')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Garis Bawah"
+              >
+                <Underline className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => execFormat('formatBlock', 'blockquote')}
+                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                title="Kutipan (Blockquote)"
+              >
+                <Quote className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  insertHtmlAtCursor('<p style="text-align:center;">✦ &nbsp; ✦ &nbsp; ✦</p><p></p>')
+                }
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                title="Sisip Pemisah Adegan"
+              >
+                <Sparkles className="h-3 w-3 text-amber-400" />
+                Pemisah
+              </button>
+              <label className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10">
+                <ImagePlus className="h-3.5 w-3.5 text-amber-400" />
+                Gambar
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleUploadPageImage}
+                  className="hidden"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setCanvasOpen(true)}
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+              >
+                <Brush className="h-3.5 w-3.5 text-amber-400" />
+                Sketsa
+              </button>
+            </div>
+
             {overflowNotice && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
                 <div className="flex items-center gap-2.5">
                   <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
                   <span>
-                    Teks di halaman ini melebihi batas <strong>{MAX_LINES_PER_PAGE} baris</strong>{' '}
-                    ({visualLines} baris terdeteksi). Pilih apakah ingin dilanjutkan ke halaman
-                    berikutnya atau dipisah menjadi bab baru.
+                    Teks melebihi batas <strong>{MAX_LINES_PER_PAGE} baris</strong> ({visualLines}{' '}
+                    baris). Pilih apakah ingin dilanjutkan ke halaman berikutnya atau dipisah ke bab
+                    baru.
                   </span>
                 </div>
                 <button
@@ -596,24 +788,22 @@ export default function EditorPage() {
               <div className="mb-4 flex items-center justify-between border-b border-current/10 pb-2 text-[11px] opacity-60">
                 <span>{currentPage.title}</span>
                 <span>
-                  {visualLines}/{MAX_LINES_PER_PAGE} baris · {pageWords} kata
+                  {visualLines}/{MAX_LINES_PER_PAGE} baris · {pageWords} kata · ~{readTimeMin} mnt
                 </span>
               </div>
 
-              <textarea
-                ref={textareaRef}
-                value={plainText}
-                onChange={(e) => updateCurrentPageContent(e.target.value)}
-                readOnly={currentPage.locked}
-                rows={22}
-                placeholder="Mulai mengetik naskah Anda di lembar kertas ini..."
-                className="w-full resize-none bg-transparent outline-none"
+              <div
+                ref={editorRef}
+                contentEditable={!currentPage.locked}
+                suppressContentEditableWarning
+                onInput={(e) => commitEditorHtml(e.currentTarget.innerHTML)}
+                className="min-h-[520px] w-full space-y-3 outline-none"
                 style={{
                   fontSize: `${book.fontSize || 17}px`,
                   lineHeight: book.lineHeight || 1.75,
                   backgroundImage:
                     book.paperLines === 'lined'
-                      ? 'repeating-linear-gradient(transparent, transparent 29px, rgba(120,113,108,0.18) 30px)'
+                      ? 'repeating-linear-gradient(transparent, transparent 29px, rgba(120,113,108,0.16) 30px)'
                       : book.paperLines === 'grid'
                         ? 'linear-gradient(to right, rgba(120,113,108,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,113,108,0.12) 1px, transparent 1px)'
                         : undefined,
@@ -621,10 +811,12 @@ export default function EditorPage() {
                 }}
               />
 
-              <div className="mt-4 flex items-center justify-between border-t border-current/10 pt-2 text-[11px] opacity-60">
-                <span>{book.title}</span>
-                <span>— {currentPage.label} —</span>
-              </div>
+              {settings.showPageNumbers && (
+                <div className="mt-4 flex items-center justify-between border-t border-current/10 pt-2 text-[11px] opacity-60">
+                  <span>{book.title}</span>
+                  <span>— {currentPage.label} —</span>
+                </div>
+              )}
             </div>
           </section>
         </div>
@@ -677,9 +869,9 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5 space-y-4">
+          <div className="space-y-4 rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
             <h2 className="font-serif text-lg font-semibold text-zinc-100">
-              Tipografi Buku
+              Tipografi Buku (13 Pilihan Font)
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -704,7 +896,7 @@ export default function EditorPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      updateBook({ ...book, fontSize: Math.max(13, (book.fontSize || 17) - 1) })
+                      updateBook({ ...book, fontSize: Math.max(12, (book.fontSize || 17) - 1) })
                     }
                     className="rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs hover:bg-white/5"
                   >
@@ -713,7 +905,7 @@ export default function EditorPage() {
                   <button
                     type="button"
                     onClick={() =>
-                      updateBook({ ...book, fontSize: Math.min(26, (book.fontSize || 17) + 1) })
+                      updateBook({ ...book, fontSize: Math.min(32, (book.fontSize || 17) + 1) })
                     }
                     className="rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs hover:bg-white/5"
                   >
@@ -728,9 +920,9 @@ export default function EditorPage() {
 
       {activeTab === 'sampul' && (
         <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5 space-y-4">
+          <div className="space-y-4 rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
             <h2 className="font-serif text-lg font-semibold text-zinc-100">
-              Informasi &amp; Sampul Buku
+              Informasi, Kontributor &amp; Sampul Buku
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -786,6 +978,39 @@ export default function EditorPage() {
                 onChange={(e) => updateBook({ ...book, synopsis: e.target.value })}
                 className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
               />
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Ilustrator</label>
+                <input
+                  type="text"
+                  value={book.contributors?.illustrator || ''}
+                  onChange={(e) =>
+                    updateBook({
+                      ...book,
+                      contributors: { ...book.contributors, illustrator: e.target.value },
+                    })
+                  }
+                  placeholder="Opsional..."
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Editor</label>
+                <input
+                  type="text"
+                  value={book.contributors?.editor || ''}
+                  onChange={(e) =>
+                    updateBook({
+                      ...book,
+                      contributors: { ...book.contributors, editor: e.target.value },
+                    })
+                  }
+                  placeholder="Opsional..."
+                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                />
+              </div>
             </div>
 
             <div>
@@ -1065,6 +1290,21 @@ export default function EditorPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {canvasOpen && (
+        <RichCanvasStudio
+          onClose={() => setCanvasOpen(false)}
+          onInsertImage={handleInsertImageDataUrl}
+        />
+      )}
+
+      {toolkitOpen && (
+        <WriterToolkitModal
+          onClose={() => setToolkitOpen(false)}
+          onReplaceText={handleReplaceInPage}
+          onInsertTemplate={(html) => insertHtmlAtCursor(html)}
+        />
       )}
     </div>
   );

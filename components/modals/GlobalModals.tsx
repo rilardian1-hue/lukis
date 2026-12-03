@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { BookPlus, Check, Download, Settings2, Upload, X } from 'lucide-react';
+import { Award, BookPlus, Check, Download, Settings2, Upload, X } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
-import { COVER_GRADIENTS } from '@/lib/store';
+import { COVER_GRADIENTS, getUserLevelInfo } from '@/lib/store';
 import type { BookCategory } from '@/lib/types';
 
 export function GlobalModals() {
@@ -19,8 +19,10 @@ export function GlobalModals() {
     exportLibraryJson,
     importLibraryJson,
     profile,
+    books,
     toastMessage,
   } = useKertasLoka();
+  const levelInfo = getUserLevelInfo(profile.xp);
 
   const [title, setTitle] = useState('');
   const [author, setAuthor] = useState(profile.penName || 'Penulis');
@@ -233,6 +235,21 @@ export function GlobalModals() {
             </div>
 
             <div className="mt-4 space-y-4 text-sm">
+              <div className="rounded-md border border-amber-500/25 bg-[#121212] p-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-amber-400">
+                    <Award className="h-4 w-4" />
+                    Level {levelInfo.level}
+                  </span>
+                  <span className="text-zinc-400">
+                    {profile.xp} / {levelInfo.nextXp} XP · {books.length} Karya
+                  </span>
+                </div>
+                <p className="mt-1 text-[11px] text-zinc-400">
+                  {profile.penName || profile.displayName} · {profile.coins} Koin
+                </p>
+              </div>
+
               <div>
                 <label className="mb-1 block text-xs text-zinc-400">
                   Target Kata Harian

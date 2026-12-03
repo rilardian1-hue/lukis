@@ -38,6 +38,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTab>('Semua Karya');
   const [sortBy, setSortBy] = useState<SortOption>('populer');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft'>('all');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -71,6 +72,9 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
         return false;
       }
 
+      if (statusFilter === 'published' && !b.published) return false;
+      if (statusFilter === 'draft' && b.published) return false;
+
       if (!q) return true;
       const hay = `${b.title} ${b.author} ${b.genre} ${b.category} ${b.synopsis}`.toLowerCase();
       return hay.includes(q);
@@ -82,7 +86,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
       if (sortBy === 'rating') return b.rating - a.rating;
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
-  }, [activeTab, books, profile.bookmarkedBookIds, searchQuery, sortBy, user]);
+  }, [activeTab, books, profile.bookmarkedBookIds, searchQuery, sortBy, statusFilter, user]);
 
   const totalPublished = books.filter((b) => b.published).length;
   const totalViews = books.reduce((sum, b) => sum + (b.views || 0), 0);
@@ -152,6 +156,16 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-auto">
+              <select
+                aria-label="Filter status terbit"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'published' | 'draft')}
+                className="rounded-md border border-white/10 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none"
+              >
+                <option value="all">Semua Status</option>
+                <option value="published">Terbit</option>
+                <option value="draft">Draf</option>
+              </select>
               <label htmlFor="sort-books" className="text-xs text-zinc-500">
                 Urutkan:
               </label>

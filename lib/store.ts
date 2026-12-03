@@ -16,11 +16,80 @@ export const STORAGE_KEYS = {
 
 export const FONT_OPTIONS = [
   { id: 'Playfair Display', label: 'Playfair Display (Sastra Klasik)', css: 'var(--font-serif), Georgia, serif' },
-  { id: 'Lora', label: 'Lora (Novel Modern)', css: 'Georgia, "Times New Roman", serif' },
-  { id: 'Crimson Pro', label: 'Crimson Pro (Buku Cetak)', css: '"Crimson Pro", Georgia, serif' },
+  { id: 'Lora', label: 'Lora (Sastra Modern)', css: '"Lora", Georgia, serif' },
+  { id: 'Crimson Pro', label: 'Crimson Pro (Novel Klasik)', css: '"Crimson Pro", Georgia, serif' },
+  { id: 'Merriweather', label: 'Merriweather (Nyaman Dibaca)', css: '"Merriweather", Georgia, serif' },
+  { id: 'EB Garamond', label: 'EB Garamond (Buku Cetak)', css: '"EB Garamond", Georgia, serif' },
   { id: 'Plus Jakarta Sans', label: 'Plus Jakarta Sans (Bersih)', css: 'var(--font-sans), system-ui, sans-serif' },
+  { id: 'Inter', label: 'Inter (Minimalis)', css: '"Inter", sans-serif' },
+  { id: 'Poppins', label: 'Poppins (Bulat Modern)', css: '"Poppins", sans-serif' },
   { id: 'JetBrains Mono', label: 'JetBrains Mono (Mesin Tik)', css: '"JetBrains Mono", monospace' },
+  { id: 'Caveat', label: 'Caveat (Tulisan Tangan)', css: '"Caveat", cursive' },
+  { id: 'Dancing Script', label: 'Dancing Script (Kaligrafi)', css: '"Dancing Script", cursive' },
+  { id: 'Bangers', label: 'Bangers (Judul Komik/Manga)', css: '"Bangers", cursive' },
+  { id: 'Comic Neue', label: 'Comic Neue (Dialog Komik)', css: '"Comic Neue", cursive' },
 ] as const;
+
+export const RANDOM_NAMES = [
+  'Elian Valdris', 'Larasati Kirana', 'Kaelen Arden', 'Sora Takahashi',
+  'Nadia Cendrawasih', 'Raka Mahendra', 'Aurelia Senja', 'Damian Baskara',
+  'Kuroda Ken', 'Selena Lembayung', 'Arjuna Prakasa', 'Mireille Alaric',
+];
+
+export const RANDOM_TITLES = [
+  'Kronik Langit yang Retak', 'Perpustakaan di Ujung Musim Dingin',
+  'Surat Terakhir dari Stasiun Nol', 'Pena Besi dan Mahkota Abu',
+  'Di Balik Kabut Menara Lonceng', 'Nyanyian Hujan di Kertas Tua',
+];
+
+export const PLOT_IDEAS = [
+  'Seorang pengarsip menemukan catatan tangannya sendiri dari masa depan yang belum terjadi.',
+  'Dua rival akademi terpaksa bekerja sama saat seluruh tinta sihir di kota mendadak membeku.',
+  'Kereta tengah malam hanya berhenti bagi penumpang yang bersedia menukar satu kenangan berharga.',
+  'Sebuah surat tanpa pengirim memicu pencarian rahasia keluarga yang disembunyikan selama tiga generasi.',
+  'Penjaga mercusuar melihat kapal hantu berlabuh tepat ketika jam dinding berhenti berdetak.',
+];
+
+export const SCENE_TEMPLATES = [
+  {
+    name: 'Adegan Konflik',
+    html: '<p><strong>[Konflik]</strong> Ketegangan memenuhi ruangan ketika kata-kata terakhir itu terucap. Tidak ada lagi jalan kembali.</p>',
+  },
+  {
+    name: 'Monolog Batin',
+    html: '<p><em>Apakah semua pengorbanan ini benar-benar sepadan, atau aku hanya sedang mengejar bayangan masa lalu?</em></p>',
+  },
+  {
+    name: 'Deskripsi Latar',
+    html: '<p>Kabut tipis merayap di atas batu jalanan yang basah, memantulkan cahaya lentera keemasan yang mulai meredup.</p>',
+  },
+  {
+    name: 'Pemisah Bab Estetik',
+    html: '<p style="text-align:center;">✦ &nbsp; ✦ &nbsp; ✦</p>',
+  },
+];
+
+export const SYNONYM_DICT: Array<{ word: string; alts: string[] }> = [
+  { word: 'Melihat', alts: ['memandang', 'menatap', 'mengamati', 'melirik', 'menyaksikan'] },
+  { word: 'Berjalan', alts: ['melangkah', 'menyusuri', 'berderap', 'mengendap', 'menapak'] },
+  { word: 'Sedih', alts: ['pilu', 'muram', 'sendu', 'merana', 'terpukul'] },
+  { word: 'Marah', alts: ['murka', 'geram', 'berang', 'naik pitam', 'gusar'] },
+  { word: 'Sunyi', alts: ['hening', 'senyap', 'lengang', 'sepi', 'bungkam'] },
+  { word: 'Cepat', alts: ['gesit', 'kilat', 'sigap', 'deras', 'tangkas'] },
+];
+
+export const DAILY_QUOTES = [
+  'Menulis adalah cara paling sunyi untuk membuat dunia yang tak pernah padam.',
+  'Halaman pertama tidak harus sempurna; ia hanya perlu ada.',
+  'Setiap bab yang selesai adalah satu langkah lebih dekat menuju buku nyata.',
+];
+
+export function getUserLevelInfo(xp: number) {
+  if (xp >= 2000) return { level: 'Maestro', nextXp: 5000 };
+  if (xp >= 1000) return { level: 'Pujangga', nextXp: 2000 };
+  if (xp >= 400) return { level: 'Penjelajah', nextXp: 1000 };
+  return { level: 'Pemula', nextXp: 400 };
+}
 
 export const PAPER_BG_OPTIONS = [
   { id: 'white', label: 'Putih Bersih', bg: '#faf8f5', text: '#1c1917', border: '#e7e5e4', dark: false },

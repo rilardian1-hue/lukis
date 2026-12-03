@@ -2,19 +2,29 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Bookmark,
   ChevronLeft,
   ChevronRight,
+  CloudRain,
   Columns2,
+  CopyPlus,
   Eye,
   Heart,
+  List,
+  Maximize2,
   MessageSquare,
+  Moon,
   PenTool,
+  Play,
+  Printer,
   Send,
+  Share2,
   Square,
   Star,
+  Sun,
   Trash2,
   UserPlus,
   Volume2,
@@ -31,15 +41,26 @@ import {
 import type { BookComment, BookPage } from '@/lib/types';
 
 type ReaderSlot =
-  | { kind: 'cover'; title: string; author: string; category: string; genre: string; coverGradient?: string; coverColor: string; coverImage?: string }
+  | {
+      kind: 'cover';
+      title: string;
+      author: string;
+      category: string;
+      genre: string;
+      coverGradient?: string;
+      coverColor: string;
+      coverImage?: string;
+    }
   | { kind: 'page'; page: BookPage };
 
 export default function ReaderPage() {
+  const router = useRouter();
   const {
     user,
     books,
     activeBook,
     setActiveBookId,
+    createBook,
     profile,
     settings,
     updateSettings,
@@ -61,7 +82,14 @@ export default function ReaderPage() {
   const [commentText, setCommentText] = useState('');
   const [sendingComment, setSendingComment] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [tocOpen, setTocOpen] = useState(false);
+  const [autoFlip, setAutoFlip] = useState(false);
+  const [rainOn, setRainOn] = useState(false);
+  const [nightPaper, setNightPaper] = useState(false);
   const viewedBookRef = useRef<string | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
+  const rainCtxRef = useRef<AudioContext | null>(null);
+  const readerContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -85,6 +113,15 @@ export default function ReaderPage() {
       setComments(list);
     });
   }, [book?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    return () => {
+      if (rainCtxRef.current) {
+        rainCtxRef.current.close().catch(() => {});
+        rainCtxRef.current = null;
+      }
+    };
+  }, []);
 
   const slots: ReaderSlot[] = useMemo(() => {
     if (!book) return [];
@@ -116,7 +153,9 @@ export default function ReaderPage() {
   const playPageSound = useCallback(() => {
     if (!settings.soundFxEnabled || typeof window === 'undefined') return;
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const ctx = new AudioCtx();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -130,7 +169,7 @@ export default function ReaderPage() {
       osc.start();
       osc.stop(ctx.currentTime + 0.09);
     } catch {
-      // ignore audio context restrictions
+      // ignore
     }
   }, [settings.soundFxEnabled]);
 
@@ -141,10 +180,22 @@ export default function ReaderPage() {
       setFlipDirection(clamped > safeSpread ? 'next' : 'prev');
       playPageSound();
       setSpreadIndex(clamped);
-      setTimeout(() => setFlipDirection(null), 260);
+      setTimeout(() => setFlipDirection(null), 280);
     },
     [maxIndex, playPageSound, safeSpread]
   );
+
+  useEffect(() => {
+    if (!autoFlip) return;
+    const t = setInterval(() => {
+      if (safeSpread >= maxIndex) {
+        setAutoFlip(false);
+        return;
+      }
+      goToSpread(safeSpread + 1);
+    }, 6000);
+    return () => clearInterval(t);
+  }, [autoFlip, goToSpread, maxIndex, safeSpread]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -160,6 +211,50 @@ export default function ReaderPage() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [goToSpread, safeSpread]);
+
+  const handleToggleRain = () => {
+    if (rainOn) {
+      if (rainCtxRef.current) {
+        rainCtxRef.current.close().catch(() => {});
+        rainCtxRef.current = null;
+      }
+      setRainOn(false);
+      return;
+    }
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ctx = new AudioCtx();
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * 0.08;
+      }
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = buffer;
+      whiteNoise.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 650;
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.25;
+
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      whiteNoise.start(0);
+
+      rainCtxRef.current = ctx;
+      setRainOn(true);
+      showToast('Suara hujan lembut diaktifkan.');
+    } catch {
+      showToast('Audio tidak didukung di browser ini.');
+    }
+  };
 
   const handleToggleTts = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -190,6 +285,40 @@ export default function ReaderPage() {
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utter);
     setIsSpeaking(true);
+  };
+
+  const handleShare = async () => {
+    if (!book) return;
+    const url = `${window.location.origin}/reader?bookId=${encodeURIComponent(book.id)}`;
+    try {
+      await navigator.clipboard.writeText(`${book.title} — oleh ${book.author}\n${url}`);
+      showToast('Tautan buku disalin ke clipboard.');
+    } catch {
+      showToast(url);
+    }
+  };
+
+  const handleRemix = async () => {
+    if (!book) return;
+    await createBook({
+      title: `${book.title} (Remix)`,
+      author: profile.penName || profile.displayName || 'Penulis',
+      category: book.category,
+      genre: book.genre,
+      synopsis: book.synopsis,
+      coverGradient: book.coverGradient || '',
+      coverColor: book.coverColor,
+    });
+    router.push('/editor');
+  };
+
+  const handleFullscreen = () => {
+    if (!readerContainerRef.current) return;
+    if (!document.fullscreenElement) {
+      readerContainerRef.current.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
   };
 
   const handleSubmitComment = async (e: React.FormEvent) => {
@@ -227,7 +356,8 @@ export default function ReaderPage() {
     );
   }
 
-  const paperBg = PAPER_BG_OPTIONS.find((x) => x.id === book.paperBg) || PAPER_BG_OPTIONS[1];
+  const basePaper = PAPER_BG_OPTIONS.find((x) => x.id === book.paperBg) || PAPER_BG_OPTIONS[1];
+  const paperBg = nightPaper ? PAPER_BG_OPTIONS[2] : basePaper;
   const fontOpt = FONT_OPTIONS.find((x) => x.id === book.fontFamily) || FONT_OPTIONS[0];
   const isLiked = profile.likedBookIds.includes(book.id);
   const isBookmarked = profile.bookmarkedBookIds.includes(book.id);
@@ -236,7 +366,7 @@ export default function ReaderPage() {
   const isMine = Boolean(book.isMine || (user && book.ownerUid === user.uid));
   const progressPct = maxIndex > 0 ? Math.round((safeSpread / maxIndex) * 100) : 100;
 
-  const renderSlot = (slot: ReaderSlot | null) => {
+  const renderSlot = (slot: ReaderSlot | null, side: 'left' | 'right') => {
     if (!slot) {
       return (
         <div
@@ -251,7 +381,7 @@ export default function ReaderPage() {
     if (slot.kind === 'cover') {
       return (
         <div
-          className="flex h-full flex-col justify-between p-8 text-white"
+          className="relative flex h-full flex-col justify-between p-8 text-white"
           style={{
             background: slot.coverImage
               ? `url(${slot.coverImage}) center/cover no-repeat`
@@ -277,7 +407,7 @@ export default function ReaderPage() {
     const p = slot.page;
     return (
       <div
-        className="flex h-full flex-col justify-between p-6 sm:p-8"
+        className="relative flex h-full flex-col justify-between p-6 sm:p-8"
         style={{
           backgroundColor: paperBg.bg,
           color: paperBg.text,
@@ -298,18 +428,33 @@ export default function ReaderPage() {
           dangerouslySetInnerHTML={{ __html: sanitizeHtml(p.content) }}
         />
 
+        {p.type === 'back' && (book.contributors?.illustrator || book.contributors?.editor) && (
+          <div className="mb-2 rounded border border-current/10 p-2 text-[11px] opacity-75">
+            {book.contributors?.editor && <p>Editor: {book.contributors.editor}</p>}
+            {book.contributors?.illustrator && <p>Ilustrator: {book.contributors.illustrator}</p>}
+          </div>
+        )}
+
         {settings.showPageNumbers && (
           <div className="border-t border-current/10 pt-2 text-center text-[11px] opacity-55">
             — {p.label} —
           </div>
         )}
+
+        <button
+          type="button"
+          onClick={() => goToSpread(side === 'left' ? safeSpread - 1 : safeSpread + 1)}
+          className="absolute bottom-2 right-2 h-8 w-8 cursor-pointer opacity-0 hover:opacity-30"
+          title={side === 'left' ? 'Balik ke Halaman Sebelumnya' : 'Balik ke Halaman Berikutnya'}
+          aria-label="Sudut lipatan halaman"
+        />
       </div>
     );
   };
 
   return (
-    <div className="min-h-screen bg-[#121212] text-zinc-100">
-      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1A1A1A] px-4 py-3 sm:px-6">
+    <div ref={readerContainerRef} className="min-h-screen bg-[#121212] text-zinc-100">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#1A1A1A] px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -328,11 +473,56 @@ export default function ReaderPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTocOpen((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+            title="Daftar Isi"
+          >
+            <List className="h-3.5 w-3.5 text-amber-500" />
+            <span className="hidden md:inline">Daftar Isi</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setNightPaper((v) => !v)}
+            className="rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5"
+            title="Mode Baca Malam Cepat"
+          >
+            {nightPaper ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleToggleRain}
+            className={`rounded-md border p-1.5 ${
+              rainOn
+                ? 'border-amber-500 bg-amber-500/15 text-amber-400'
+                : 'border-white/10 text-zinc-300 hover:bg-white/5'
+            }`}
+            title="Suara Hujan Ambient"
+          >
+            <CloudRain className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAutoFlip((v) => !v)}
+            className={`inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs ${
+              autoFlip
+                ? 'border-amber-500 bg-amber-500/15 text-amber-400'
+                : 'border-white/10 text-zinc-300 hover:bg-white/5'
+            }`}
+            title="Putar Otomatis Halaman"
+          >
+            <Play className="h-3.5 w-3.5" />
+          </button>
+
           <button
             type="button"
             onClick={handleToggleTts}
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs ${
+            className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs ${
               isSpeaking
                 ? 'border-amber-500 bg-amber-500/15 text-amber-400'
                 : 'border-white/10 text-zinc-300 hover:bg-white/5'
@@ -340,7 +530,6 @@ export default function ReaderPage() {
             title="Bacakan Halaman (TTS)"
           >
             {isSpeaking ? <Square className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{isSpeaking ? 'Stop Suara' : 'Bacakan'}</span>
           </button>
 
           <button
@@ -350,14 +539,13 @@ export default function ReaderPage() {
                 readerSpreadMode: isSingleMode ? 'double' : 'single',
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
-            title="Ganti Mode 1 atau 2 Halaman"
+            className="rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5"
+            title="Mode 1 / 2 Halaman"
           >
             <Columns2 className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{isSingleMode ? '1 Hal' : '2 Hal'}</span>
           </button>
 
-          <div className="hidden items-center gap-1 rounded-md border border-white/10 bg-[#121212] px-1.5 py-1 sm:flex">
+          <div className="hidden items-center gap-1 rounded-md border border-white/10 bg-[#121212] px-1.5 py-1 lg:flex">
             <button
               type="button"
               onClick={() =>
@@ -379,35 +567,124 @@ export default function ReaderPage() {
             </button>
           </div>
 
+          <button
+            type="button"
+            onClick={handleShare}
+            className="rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5"
+            title="Bagikan Tautan"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="hidden rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5 sm:inline-flex"
+            title="Cetak / PDF"
+          >
+            <Printer className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleFullscreen}
+            className="hidden rounded-md border border-white/10 p-1.5 text-zinc-300 hover:bg-white/5 sm:inline-flex"
+            title="Layar Penuh"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRemix}
+            className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
+            title="Duplikat / Remix ke Draf Saya"
+          >
+            <CopyPlus className="h-3.5 w-3.5 text-amber-500" />
+            Remix
+          </button>
+
           {isMine && (
             <Link
               href={`/editor?bookId=${encodeURIComponent(book.id)}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/5"
+              className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1.5 text-xs text-zinc-200 hover:bg-white/5"
             >
               <PenTool className="h-3.5 w-3.5 text-amber-500" />
-              Edit Naskah
+              Edit
             </Link>
           )}
         </div>
       </header>
 
+      {tocOpen && (
+        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-white/10 bg-[#1A1A1A] p-4 shadow-xl">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-serif text-sm font-semibold text-zinc-100">
+              Daftar Isi Interaktif
+            </h2>
+            <button
+              type="button"
+              onClick={() => setTocOpen(false)}
+              className="text-xs text-zinc-400 hover:text-zinc-100"
+            >
+              Tutup
+            </button>
+          </div>
+          <div className="grid max-h-48 gap-1.5 overflow-y-auto sm:grid-cols-2 md:grid-cols-3">
+            {slots.map((s, idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => {
+                  goToSpread(Math.floor(idx / stepSize));
+                  setTocOpen(false);
+                }}
+                className="truncate rounded border border-white/5 bg-[#121212] px-3 py-1.5 text-left text-xs text-zinc-300 hover:border-amber-500/40"
+              >
+                {s.kind === 'cover' ? 'Sampul Depan' : `${s.page.label}. ${s.page.title}`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
         <div
           className="mx-auto transition-transform duration-200"
-          style={{ transform: `scale(${settings.readerZoom / 100})`, transformOrigin: 'top center' }}
+          style={{
+            transform: `scale(${settings.readerZoom / 100})`,
+            transformOrigin: 'top center',
+            filter: `brightness(${settings.readerBrightness}%)`,
+          }}
         >
           <div
-            className={`mx-auto grid overflow-hidden rounded-lg border border-white/10 shadow-2xl transition-opacity duration-200 ${
+            onTouchStart={(e) => {
+              touchStartXRef.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartXRef.current === null) return;
+              const diff = e.changedTouches[0].clientX - touchStartXRef.current;
+              if (diff > 50) goToSpread(safeSpread - 1);
+              if (diff < -50) goToSpread(safeSpread + 1);
+              touchStartXRef.current = null;
+            }}
+            className={`mx-auto grid overflow-hidden rounded-lg border border-white/10 shadow-2xl transition-all duration-300 [perspective:1400px] ${
               isSingleMode ? 'max-w-xl grid-cols-1' : 'max-w-5xl grid-cols-1 md:grid-cols-2'
-            } ${flipDirection ? 'opacity-90' : 'opacity-100'}`}
+            } ${
+              flipDirection === 'next'
+                ? '[transform:rotateY(-4deg)] opacity-90'
+                : flipDirection === 'prev'
+                  ? '[transform:rotateY(4deg)] opacity-90'
+                  : 'opacity-100'
+            }`}
             style={{ height: '560px' }}
           >
-            <div className="h-full overflow-hidden border-b border-black/10 md:border-b-0 md:border-r">
-              {renderSlot(leftSlot)}
+            <div className="h-full overflow-hidden border-b border-black/15 shadow-inner md:border-b-0 md:border-r">
+              {renderSlot(leftSlot, 'left')}
             </div>
             {!isSingleMode && (
-              <div className="hidden h-full overflow-hidden md:block">
-                {renderSlot(rightSlot)}
+              <div className="hidden h-full overflow-hidden shadow-inner md:block">
+                {renderSlot(rightSlot, 'right')}
               </div>
             )}
           </div>
