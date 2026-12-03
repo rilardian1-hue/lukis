@@ -104,7 +104,12 @@ export default function WelcomeStudioPage() {
               <div className="relative flex h-64 w-52 flex-col justify-between rounded-lg border border-amber-500/30 bg-gradient-to-br from-[#2a1f14] via-[#1b1815] to-[#121212] p-5 shadow-2xl">
                 <div className="flex items-center justify-between text-xs text-amber-400/90">
                   <span>EDISI STUDIO</span>
-                  <Feather className="h-4 w-4" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/logo.png"
+                    alt="Logo Xianlywrts"
+                    className="h-6 w-6 rounded bg-white object-contain p-0.5"
+                  />
                 </div>
                 <div>
                   <p className="font-serif text-xl font-semibold text-zinc-100">

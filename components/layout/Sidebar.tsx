@@ -94,6 +94,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       >
         <div className="flex h-16 items-center justify-between border-b border-white/5 px-5">
           <Link href="/" className="flex items-center gap-2.5" onClick={onClose}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Logo Xianlywrts"
+              className="h-8 w-8 rounded-md bg-white object-contain p-0.5"
+            />
             <span className="font-serif text-xl font-bold tracking-wider text-zinc-100">
               XIANLYWRTS
             </span>
