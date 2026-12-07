@@ -146,10 +146,10 @@ service cloud.firestore {
     function isValidBook(data) {
       return hasOnlyAllowedFields([
           'id', 'ownerUid', 'title', 'author', 'category', 'genre',
-          'synopsis', 'coverGradient', 'published', 'status', 'tags',
+          'synopsis', 'coverColor', 'coverGradient', 'coverImage', 'published', 'status', 'tags',
           'likes', 'views', 'ratingSum', 'ratingCount', 'fontFamily',
-          'fontSize', 'lineHeight', 'paperBg', 'paperLines', 'dropCap',
-          'dropCapColor', 'contributors', 'pages', 'updatedAt'
+          'fontSize', 'lineHeight', 'paperBg', 'paperLines', 'paperMargin', 'dropCap',
+          'dropCapColor', 'showPageNumbers', 'contributors', 'characters', 'locations', 'pages', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'ownerUid', 'title', 'author', 'category',
@@ -171,8 +171,14 @@ service cloud.firestore {
         (!('ratingCount' in data) || (data.ratingCount is number && data.ratingCount >= 0)) &&
         isValidOptionalString('genre', 0, 60) &&
         isValidOptionalString('synopsis', 0, 1000) &&
+        isValidOptionalString('coverColor', 0, 60) &&
         isValidOptionalString('coverGradient', 0, 300) &&
+        isValidOptionalString('coverImage', 0, 1000000) &&
         isValidOptionalString('status', 0, 30) &&
+        (!('characters' in data) || isValidList(data.characters, 30)) &&
+        (!('locations' in data) || isValidList(data.locations, 30)) &&
+        isValidOptionalString('paperMargin', 0, 20) &&
+        (!('showPageNumbers' in data) || data.showPageNumbers is bool) &&
         (!('tags' in data) || isValidList(data.tags, 10)) &&
         isValidOptionalString('fontFamily', 0, 60) &&
         (!('fontSize' in data) || (data.fontSize is number && data.fontSize >= 8 && data.fontSize <= 72)) &&
@@ -190,6 +196,7 @@ service cloud.firestore {
           .hasOnly(['likes', 'views', 'ratingSum', 'ratingCount']) &&
         request.resource.data.likes is number &&
         request.resource.data.likes >= 0 &&
+        request.resource.data.likes <= resource.data.likes + 1 &&
         request.resource.data.views is number &&
         request.resource.data.views >= resource.data.views &&
         (!('ratingSum' in request.resource.data) || (
