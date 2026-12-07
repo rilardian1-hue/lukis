@@ -146,7 +146,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                   preload='auto'
                   aria-hidden='true'
                 >
-                  <source src='/video_03de2677ea81.mp4' type='video/mp4' />
+                  <source src='/video_cb85a72d23b7.mp4' type='video/mp4' />
                 </video>
                 <div className='absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/60 to-transparent' />
               </div>
