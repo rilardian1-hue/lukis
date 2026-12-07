@@ -102,6 +102,18 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    id: 'rel_2026_12_07_copylink',
+    version: 'v2.5 — Salin Link & Berbagi',
+    title: 'Tombol Salin Link di Kartu Buku & Format Berbagi Seragam',
+    releasedAt: '2026-12-07T02:00:00Z',
+    featureCount: 3,
+    highlights: [
+      'Tombol Salin Link (ikon tautan) di setiap kartu buku pada Dashboard',
+      'Format berbagi seragam: "Judul — oleh Penulis" + tautan buku /reader?bookId=...',
+      'Feedback visual "Tersalin" (centang hijau) + toast, lengkap dengan fallback clipboard untuk browser lama',
+    ],
+  },
+  {
     id: 'rel_2026_12_03_major',
     version: 'v2.4 — Edisi Cetak & Studio Pro',
     title: 'Pembaruan Besar 30+ Fitur Studio, Reader 3D & Cetak Buku Nyata',

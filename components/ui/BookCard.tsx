@@ -30,12 +30,13 @@ export function BookCard({ book }: BookCardProps) {
     e.preventDefault();
     e.stopPropagation();
     const url = `${window.location.origin}/reader?bookId=${encodeURIComponent(book.id)}`;
+    const shareText = `${book.title} — oleh ${book.author}\n${url}`;
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(url);
+        await navigator.clipboard.writeText(shareText);
       } else {
         const ta = document.createElement('textarea');
-        ta.value = url;
+        ta.value = shareText;
         ta.style.position = 'fixed';
         ta.style.opacity = '0';
         document.body.appendChild(ta);

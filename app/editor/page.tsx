@@ -246,8 +246,12 @@ export default function EditorPage() {
     const noteNum = (currentPage.content.match(/\[Catatan/g) || []).length + 1;
     insertHtmlAtCursor(`<sup>[${noteNum}]</sup>`);
     const nextNote = `${currentPage.authorNote ? currentPage.authorNote + '\n' : ''}[${noteNum}] Catatan kaki...`;
+    // Ambil konten terbaru dari editor agar penanda <sup> yang baru disisipkan tidak tertimpa
+    const newContent = editorRef.current
+      ? sanitizeHtml(editorRef.current.innerHTML)
+      : currentPage.content;
     const nextPages = pages.map((p, idx) =>
-      idx === safePageIndex ? { ...p, authorNote: nextNote } : p
+      idx === safePageIndex ? { ...p, content: newContent, authorNote: nextNote } : p
     );
     updateBook({ ...book, pages: nextPages });
     setNoteOpen(true);
