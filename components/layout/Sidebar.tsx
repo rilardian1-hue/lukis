@@ -107,7 +107,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           <button
             type='button'
             onClick={onClose}
-            className='rounded-md p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist lg:hidden'
+            className='rounded-md p-1.5 text-mist-dim hover:bg-black/5 hover:text-mist lg:hidden'
             aria-label='Tutup menu'
           >
             <X className='h-5 w-5' />
@@ -138,7 +138,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             className={`flex items-center gap-3 rounded-lg px-3 py-2 transition ${
               pathname === '/'
                 ? 'bg-gold/10 font-medium text-gold'
-                : 'text-mist-dim hover:bg-white/5 hover:text-mist'
+                : 'text-mist-dim hover:bg-black/5 hover:text-mist'
             }`}
           >
             <Compass className='h-4 w-4 shrink-0' />
@@ -151,7 +151,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             className={`flex items-center gap-3 rounded-lg px-3 py-2 transition ${
               pathname.startsWith('/welcome')
                 ? 'bg-gold/10 font-medium text-gold'
-                : 'text-mist-dim hover:bg-white/5 hover:text-mist'
+                : 'text-mist-dim hover:bg-black/5 hover:text-mist'
             }`}
           >
             <Sparkles className='h-4 w-4 shrink-0' />
@@ -162,7 +162,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <button
               type='button'
               onClick={() => toggleGroup('books')}
-              className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-white/5'
+              className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-black/5'
             >
               <span className='flex items-center gap-3'>
                 <Library className='h-4 w-4 shrink-0 text-gold' />
@@ -193,7 +193,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                         setDashboardTab(sub.tab);
                         onClose();
                       }}
-                      className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                      className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                     >
                       <SubIcon className='h-3.5 w-3.5 shrink-0' />
                       <span>{sub.label}</span>
@@ -208,7 +208,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <button
               type='button'
               onClick={() => toggleGroup('editor')}
-              className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-white/5'
+              className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-black/5'
             >
               <span className='flex items-center gap-3'>
                 <PenTool className='h-4 w-4 shrink-0 text-gold' />
@@ -239,7 +239,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                         if (sub.canvas) triggerEditorCanvas();
                         onClose();
                       }}
-                      className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                      className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                     >
                       <SubIcon className='h-3.5 w-3.5 shrink-0' />
                       <span>{sub.label}</span>
@@ -256,7 +256,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             className={`flex items-center gap-3 rounded-lg px-3 py-2 transition ${
               pathname.startsWith('/reader')
                 ? 'bg-gold/10 font-medium text-gold'
-                : 'text-mist-dim hover:bg-white/5 hover:text-mist'
+                : 'text-mist-dim hover:bg-black/5 hover:text-mist'
             }`}
           >
             <BookOpen className='h-4 w-4 shrink-0' />
@@ -267,7 +267,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <button
               type='button'
               onClick={() => toggleGroup('tools')}
-              className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-white/5'
+              className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-black/5'
             >
               <span className='flex items-center gap-3'>
                 <Settings className='h-4 w-4 shrink-0 text-gold' />
@@ -287,7 +287,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     setSettingsTab('profil' as SettingsTab);
                     onClose();
                   }}
-                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
                   <UserCircle2 className='h-3.5 w-3.5 shrink-0' />
                   <span>Profil &amp; Kartu Penulis</span>
@@ -298,7 +298,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     setSettingsTab('jadwal' as SettingsTab);
                     onClose();
                   }}
-                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
                   <CalendarDays className='h-3.5 w-3.5 shrink-0' />
                   <span>Jadwal Rilis &amp; Streak</span>
@@ -309,7 +309,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     setSettingsTab('preferensi' as SettingsTab);
                     onClose();
                   }}
-                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
                   <SlidersHorizontal className='h-3.5 w-3.5 shrink-0' />
                   <span>Preferensi Studio</span>
@@ -320,7 +320,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     onClose();
                     openStatsModal();
                   }}
-                  className='flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                  className='flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
                   <Award className='h-3.5 w-3.5 shrink-0' />
                   <span>Statistik &amp; Lencana</span>
@@ -331,7 +331,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     setSettingsTab('data' as SettingsTab);
                     onClose();
                   }}
-                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-white/5 hover:text-mist'
+                  className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
                   <Database className='h-3.5 w-3.5 shrink-0' />
                   <span>Data &amp; Backup</span>
@@ -369,7 +369,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   href='/settings'
                   onClick={onClose}
                   title='Pengaturan Akun, Profil & Jadwal'
-                  className='rounded-md p-1.5 text-mist-dim hover:bg-white/5 hover:text-gold'
+                  className='rounded-md p-1.5 text-mist-dim hover:bg-black/5 hover:text-gold'
                 >
                   <Settings className='h-4 w-4' />
                 </Link>
@@ -377,7 +377,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   type='button'
                   onClick={logoutGoogle}
                   title='Keluar'
-                  className='rounded-md p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist'
+                  className='rounded-md p-1.5 text-mist-dim hover:bg-black/5 hover:text-mist'
                 >
                   <LogOut className='h-4 w-4' />
                 </button>
@@ -388,7 +388,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <button
                 type='button'
                 onClick={loginWithGoogle}
-                className='flex flex-1 items-center justify-center gap-2 rounded-lg border border-ink-line bg-ink px-3 py-2.5 text-xs font-medium text-mist transition hover:border-gold/40 hover:bg-white/5'
+                className='flex flex-1 items-center justify-center gap-2 rounded-lg border border-ink-line bg-ink px-3 py-2.5 text-xs font-medium text-mist transition hover:border-gold/40 hover:bg-black/5'
               >
                 <LogIn className='h-4 w-4 text-gold' />
                 <span>Masuk dengan Google</span>

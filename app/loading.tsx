@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="flex min-h-screen bg-[#0E1524]">
+    <div className="flex min-h-screen bg-[#F7F1E6]">
       <aside className="hidden w-64 shrink-0 border-r border-ink-line bg-ink-surface p-5 lg:block">
         <div className="skeleton h-6 w-36 rounded-md" />
         <div className="skeleton mt-6 h-10 w-full rounded-md" />

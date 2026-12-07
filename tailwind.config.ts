@@ -14,20 +14,20 @@ const config: Config = {
       },
       colors: {
         ink: {
-          DEFAULT: '#0E1524',
-          surface: '#161F30',
-          elevated: '#1E2A42',
-          line: '#243149',
+          DEFAULT: '#F7F1E6',
+          surface: '#FCFAF4',
+          elevated: '#EDE4D2',
+          line: '#E3D8C4',
         },
         gold: {
-          DEFAULT: '#D9A94E',
-          soft: '#E8C77E',
-          dim: '#8A6E38',
+          DEFAULT: '#B4472A',
+          soft: '#CF6B4A',
+          dim: '#8F3A20',
         },
         mist: {
-          DEFAULT: '#E8EDF6',
-          dim: '#94A2BA',
-          faint: '#6B7A93',
+          DEFAULT: '#1C1917',
+          dim: '#5C5245',
+          faint: '#8A7E6B',
         },
       },
       boxShadow: {

@@ -46,14 +46,14 @@ export default function WelcomeStudioPage() {
     .slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-[#0E1524] text-mist">
+    <div className="min-h-screen bg-[#F7F1E6] text-mist">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-h-screen flex-col lg:pl-64">
         <Topbar onOpenMenu={() => setSidebarOpen(true)} breadcrumb="Welcome Studio" />
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-          <section className="grid items-center gap-10 border-b border-white/5 pb-12 lg:grid-cols-[1.2fr_0.8fr]">
+          <section className="grid items-center gap-10 border-b border-black/5 pb-12 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-md border border-gold/30 bg-gold/5 px-3 py-1 text-xs font-medium text-gold">
                 <Sparkles className="h-3.5 w-3.5" />
@@ -69,12 +69,12 @@ export default function WelcomeStudioPage() {
                 atau lanjutkan draf terakhir Anda langsung ke Studio Penulisan.
               </p>
 
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-white/10 bg-[#161F30] px-3.5 py-2.5 text-xs italic text-mist-dim">
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-black/10 bg-[#FCFAF4] px-3.5 py-2.5 text-xs italic text-mist-dim">
                 <span>&ldquo;{DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length]}&rdquo;</span>
                 <button
                   type="button"
                   onClick={() => setQuoteIdx((i) => i + 1)}
-                  className="shrink-0 rounded p-1 text-mist-dim hover:bg-white/5 hover:text-gold"
+                  className="shrink-0 rounded p-1 text-mist-dim hover:bg-black/5 hover:text-gold"
                   title="Kutipan Motivasi Lainnya"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
@@ -92,7 +92,7 @@ export default function WelcomeStudioPage() {
                 </button>
                 <Link
                   href="/editor"
-                  className="inline-flex items-center gap-2 rounded-md border border-white/15 px-5 py-2.5 text-sm font-medium text-mist hover:bg-white/5"
+                  className="inline-flex items-center gap-2 rounded-md border border-black/15 px-5 py-2.5 text-sm font-medium text-mist hover:bg-black/5"
                 >
                   <PenTool className="h-4 w-4 text-gold" />
                   Buka Studio Penulisan
@@ -101,7 +101,7 @@ export default function WelcomeStudioPage() {
             </div>
 
             <div className="flex justify-center">
-              <div className="relative flex h-64 w-52 flex-col justify-between rounded-lg border border-gold/30 bg-gradient-to-br from-[#2a1f14] via-[#1b1815] to-[#0E1524] p-5 shadow-2xl">
+              <div className="relative flex h-64 w-52 flex-col justify-between rounded-lg border border-gold/30 bg-gradient-to-br from-[#2a1f14] via-[#1b1815] to-[#F7F1E6] p-5 shadow-2xl">
                 <div className="flex items-center justify-between text-xs text-gold/90">
                   <span>EDISI STUDIO</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -119,7 +119,7 @@ export default function WelcomeStudioPage() {
                     22 baris per halaman · Simulasi buku 3D
                   </p>
                 </div>
-                <div className="border-t border-white/10 pt-3 text-[11px] text-mist-faint">
+                <div className="border-t border-black/10 pt-3 text-[11px] text-mist-faint">
                   XIANLYWRTS EDITORIAL
                 </div>
               </div>
@@ -136,7 +136,7 @@ export default function WelcomeStudioPage() {
                   key={fmt.category}
                   type="button"
                   onClick={() => openCreateModal(fmt.category)}
-                  className="flex flex-col justify-between rounded-lg border border-white/5 bg-[#161F30] p-4 text-left transition hover:-translate-y-0.5 hover:border-gold/40"
+                  className="flex flex-col justify-between rounded-lg border border-black/5 bg-[#FCFAF4] p-4 text-left transition hover:-translate-y-0.5 hover:border-gold/40"
                 >
                   <div>
                     <div className="mb-3 inline-flex rounded-md bg-gold/10 p-2 text-gold">
@@ -169,7 +169,7 @@ export default function WelcomeStudioPage() {
             </div>
 
             {recentDrafts.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-white/5 bg-[#161F30] p-6 text-xs text-mist-dim">
+              <div className="mt-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-6 text-xs text-mist-dim">
                 Belum ada draf pribadi. Klik salah satu format di atas untuk memulai buku pertama Anda.
               </div>
             ) : (
@@ -177,7 +177,7 @@ export default function WelcomeStudioPage() {
                 {recentDrafts.map((book) => (
                   <div
                     key={book.id}
-                    className="flex items-center justify-between gap-4 rounded-lg border border-white/5 bg-[#161F30] p-4"
+                    className="flex items-center justify-between gap-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-4"
                   >
                     <div className="min-w-0">
                       <p className="text-[11px] uppercase tracking-wider text-gold">
@@ -194,7 +194,7 @@ export default function WelcomeStudioPage() {
                       <Link
                         href={`/reader?bookId=${encodeURIComponent(book.id)}`}
                         onClick={() => setActiveBookId(book.id)}
-                        className="rounded-md border border-white/15 p-2 text-mist-dim hover:bg-white/5"
+                        className="rounded-md border border-black/15 p-2 text-mist-dim hover:bg-black/5"
                         title="Baca 3D"
                       >
                         <BookOpen className="h-4 w-4" />

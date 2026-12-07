@@ -68,7 +68,7 @@ export function BookCard({ book }: BookCardProps) {
         style={{
           background: book.coverImage
             ? `url(${book.coverImage}) center/cover no-repeat`
-            : book.coverGradient || book.coverColor || 'linear-gradient(135deg,#1E2A42,#0E1524)',
+            : book.coverGradient || book.coverColor || 'linear-gradient(135deg,#EDE4D2,#F7F1E6)',
         }}
       >
         <div className='flex items-start justify-between gap-2'>

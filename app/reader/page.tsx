@@ -449,7 +449,7 @@ export default function ReaderPage() {
 
   if (!book) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0E1524] p-6 text-mist">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F1E6] p-6 text-mist">
         <p className="font-serif text-xl">Buku tidak ditemukan.</p>
         <Link
           href="/"
@@ -558,12 +558,12 @@ export default function ReaderPage() {
   };
 
   return (
-    <div ref={readerContainerRef} className="min-h-screen bg-[#0E1524] text-mist">
-      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#161F30] px-4 py-3 sm:px-6">
+    <div ref={readerContainerRef} className="min-h-screen bg-[#F7F1E6] text-mist">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-black/10 bg-[#FCFAF4] px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
+            className="inline-flex items-center gap-1.5 rounded-md border border-black/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-black/5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Beranda
@@ -582,7 +582,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={() => setTocOpen((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded-md border border-black/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-black/5"
             title="Daftar Isi"
           >
             <List className="h-3.5 w-3.5 text-gold" />
@@ -592,7 +592,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={() => setNightPaper((v) => !v)}
-            className="rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5"
+            className="rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5"
             title="Mode Baca Malam Cepat"
           >
             {nightPaper ? <Sun className="h-3.5 w-3.5 text-gold" /> : <Moon className="h-3.5 w-3.5" />}
@@ -604,7 +604,7 @@ export default function ReaderPage() {
             className={`rounded-md border p-1.5 ${
               rainOn
                 ? 'border-gold bg-gold/15 text-gold'
-                : 'border-white/10 text-mist-dim hover:bg-white/5'
+                : 'border-black/10 text-mist-dim hover:bg-black/5'
             }`}
             title="Suara Hujan Ambient"
           >
@@ -617,7 +617,7 @@ export default function ReaderPage() {
             className={`inline-flex items-center gap-1 rounded-md border px-2 py-1.5 text-xs ${
               autoFlip
                 ? 'border-gold bg-gold/15 text-gold'
-                : 'border-white/10 text-mist-dim hover:bg-white/5'
+                : 'border-black/10 text-mist-dim hover:bg-black/5'
             }`}
             title="Putar Otomatis Halaman"
           >
@@ -630,7 +630,7 @@ export default function ReaderPage() {
             className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs ${
               isSpeaking
                 ? 'border-gold bg-gold/15 text-gold'
-                : 'border-white/10 text-mist-dim hover:bg-white/5'
+                : 'border-black/10 text-mist-dim hover:bg-black/5'
             }`}
             title="Bacakan Halaman (TTS)"
           >
@@ -640,7 +640,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={() => setTtsRate((r) => (r === 1 ? 1.25 : r === 1.25 ? 0.8 : 1))}
-            className="hidden rounded-md border border-white/10 px-2 py-1.5 text-[11px] text-mist-dim hover:bg-white/5 sm:inline-flex"
+            className="hidden rounded-md border border-black/10 px-2 py-1.5 text-[11px] text-mist-dim hover:bg-black/5 sm:inline-flex"
             title="Kecepatan Suara TTS"
           >
             {ttsRate}x
@@ -649,7 +649,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={handleSurpriseMe}
-            className="rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5"
+            className="rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5"
             title="Lompat Halaman Acak (Surprise Me)"
           >
             <Shuffle className="h-3.5 w-3.5" />
@@ -664,7 +664,7 @@ export default function ReaderPage() {
             className={`hidden rounded-md border p-1.5 sm:inline-flex ${
               eyeCareOn
                 ? 'border-gold bg-gold/15 text-gold'
-                : 'border-white/10 text-mist-dim hover:bg-white/5'
+                : 'border-black/10 text-mist-dim hover:bg-black/5'
             }`}
             title="Pengingat Istirahat Mata (20-20-20)"
           >
@@ -674,7 +674,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={handleSaveHighlight}
-            className="rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5"
+            className="rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5"
             title="Simpan Kutipan Favorit"
           >
             <Highlighter className="h-3.5 w-3.5 text-gold" />
@@ -683,7 +683,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={() => setHighlightsOpen((v) => !v)}
-            className="hidden rounded-md border border-white/10 px-2 py-1.5 text-[11px] text-mist-dim hover:bg-white/5 md:inline-flex"
+            className="hidden rounded-md border border-black/10 px-2 py-1.5 text-[11px] text-mist-dim hover:bg-black/5 md:inline-flex"
             title="Lihat Kutipan Tersimpan"
           >
             Kutipan ({highlights.length})
@@ -696,13 +696,13 @@ export default function ReaderPage() {
                 readerSpreadMode: isSingleMode ? 'double' : 'single',
               })
             }
-            className="rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5"
+            className="rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5"
             title="Mode 1 / 2 Halaman"
           >
             <Columns2 className="h-3.5 w-3.5" />
           </button>
 
-          <div className="hidden items-center gap-1 rounded-md border border-white/10 bg-[#0E1524] px-1.5 py-1 lg:flex">
+          <div className="hidden items-center gap-1 rounded-md border border-black/10 bg-[#F7F1E6] px-1.5 py-1 lg:flex">
             <button
               type="button"
               onClick={() =>
@@ -727,7 +727,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={handleShare}
-            className="rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5"
+            className="rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5"
             title="Bagikan Tautan"
           >
             <Share2 className="h-3.5 w-3.5" />
@@ -736,7 +736,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={handleCopyPromo}
-            className="hidden rounded-md border border-white/10 px-2 py-1.5 text-[11px] text-mist-dim hover:bg-white/5 lg:inline-flex"
+            className="hidden rounded-md border border-black/10 px-2 py-1.5 text-[11px] text-mist-dim hover:bg-black/5 lg:inline-flex"
             title="Salin Ringkasan Promosi Buku"
           >
             Promo
@@ -749,7 +749,7 @@ export default function ReaderPage() {
                 showToast('Izinkan popup browser untuk mencetak buku.');
               }
             }}
-            className="hidden rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5 sm:inline-flex"
+            className="hidden rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5 sm:inline-flex"
             title="Cetak Buku Fisik / PDF"
           >
             <Printer className="h-3.5 w-3.5 text-gold" />
@@ -758,7 +758,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={handleFullscreen}
-            className="hidden rounded-md border border-white/10 p-1.5 text-mist-dim hover:bg-white/5 sm:inline-flex"
+            className="hidden rounded-md border border-black/10 p-1.5 text-mist-dim hover:bg-black/5 sm:inline-flex"
             title="Layar Penuh"
           >
             <Maximize2 className="h-3.5 w-3.5" />
@@ -767,7 +767,7 @@ export default function ReaderPage() {
           <button
             type="button"
             onClick={handleRemix}
-            className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5 md:inline-flex"
+            className="hidden items-center gap-1 rounded-md border border-black/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-black/5 md:inline-flex"
             title="Duplikat / Remix ke Draf Saya"
           >
             <CopyPlus className="h-3.5 w-3.5 text-gold" />
@@ -777,7 +777,7 @@ export default function ReaderPage() {
           {isMine && (
             <Link
               href={`/editor?bookId=${encodeURIComponent(book.id)}`}
-              className="inline-flex items-center gap-1 rounded-md border border-white/15 px-2.5 py-1.5 text-xs text-mist hover:bg-white/5"
+              className="inline-flex items-center gap-1 rounded-md border border-black/15 px-2.5 py-1.5 text-xs text-mist hover:bg-black/5"
             >
               <PenTool className="h-3.5 w-3.5 text-gold" />
               Edit
@@ -787,7 +787,7 @@ export default function ReaderPage() {
       </header>
 
       {highlightsOpen && (
-        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-white/10 bg-[#161F30] p-4 shadow-xl">
+        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-black/10 bg-[#FCFAF4] p-4 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-serif text-sm font-semibold text-mist">
               Kutipan Favorit Tersimpan ({highlights.length})
@@ -807,7 +807,7 @@ export default function ReaderPage() {
           ) : (
             <div className="max-h-48 space-y-2 overflow-y-auto">
               {highlights.map((h) => (
-                <div key={h.id} className="rounded border border-white/5 bg-[#0E1524] p-2.5 text-xs">
+                <div key={h.id} className="rounded border border-black/5 bg-[#F7F1E6] p-2.5 text-xs">
                   <p className="italic text-mist">&ldquo;{h.text}&rdquo;</p>
                   <p className="mt-1 text-[10px] text-gold">Hal. {h.page}</p>
                 </div>
@@ -818,7 +818,7 @@ export default function ReaderPage() {
       )}
 
       {tocOpen && (
-        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-white/10 bg-[#161F30] p-4 shadow-xl">
+        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-black/10 bg-[#FCFAF4] p-4 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-serif text-sm font-semibold text-mist">
               Daftar Isi Interaktif
@@ -840,7 +840,7 @@ export default function ReaderPage() {
                   goToSpread(Math.floor(idx / stepSize));
                   setTocOpen(false);
                 }}
-                className="truncate rounded border border-white/5 bg-[#0E1524] px-3 py-1.5 text-left text-xs text-mist-dim hover:border-gold/40"
+                className="truncate rounded border border-black/5 bg-[#F7F1E6] px-3 py-1.5 text-left text-xs text-mist-dim hover:border-gold/40"
               >
                 {s.kind === 'cover' ? 'Sampul Depan' : `${s.page.label}. ${s.page.title}`}
               </button>
@@ -870,7 +870,7 @@ export default function ReaderPage() {
               if (diff < -50) goToSpread(safeSpread + 1);
               touchStartXRef.current = null;
             }}
-            className={`mx-auto grid overflow-hidden rounded-lg border border-white/10 shadow-2xl transition-all duration-300 [perspective:1400px] ${
+            className={`mx-auto grid overflow-hidden rounded-lg border border-black/10 shadow-2xl transition-all duration-300 [perspective:1400px] ${
               isSingleMode ? 'max-w-2xl grid-cols-1' : 'max-w-6xl grid-cols-1 md:grid-cols-2'
             } ${
               flipDirection === 'next'
@@ -892,13 +892,13 @@ export default function ReaderPage() {
           </div>
         </div>
 
-        <div className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-[#161F30] px-4 py-3">
+        <div className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-lg border border-black/5 bg-[#FCFAF4] px-4 py-3">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={safeSpread === 0}
               onClick={() => goToSpread(0)}
-              className="rounded-md border border-white/15 p-2 text-mist-dim hover:bg-white/5 disabled:opacity-40"
+              className="rounded-md border border-black/15 p-2 text-mist-dim hover:bg-black/5 disabled:opacity-40"
               title="Halaman Pertama"
             >
               <ChevronsLeft className="h-4 w-4" />
@@ -907,7 +907,7 @@ export default function ReaderPage() {
               type="button"
               disabled={safeSpread === 0}
               onClick={() => goToSpread(safeSpread - 1)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-2 text-xs font-medium text-mist hover:bg-white/5 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-md border border-black/15 px-3 py-2 text-xs font-medium text-mist hover:bg-black/5 disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
               Sebelumnya
@@ -942,7 +942,7 @@ export default function ReaderPage() {
               type="button"
               disabled={safeSpread >= maxIndex}
               onClick={() => goToSpread(maxIndex)}
-              className="rounded-md border border-white/15 p-2 text-mist-dim hover:bg-white/5 disabled:opacity-40"
+              className="rounded-md border border-black/15 p-2 text-mist-dim hover:bg-black/5 disabled:opacity-40"
               title="Halaman Terakhir"
             >
               <ChevronsRight className="h-4 w-4" />
@@ -950,7 +950,7 @@ export default function ReaderPage() {
           </div>
         </div>
 
-        <section className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-lg border border-white/5 bg-[#161F30] p-4">
+        <section className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-4">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -958,7 +958,7 @@ export default function ReaderPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 isLiked
                   ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-                  : 'border-white/15 bg-[#0E1524] text-mist-dim hover:bg-white/5'
+                  : 'border-black/15 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
               }`}
             >
               <Heart className={`h-3.5 w-3.5 ${isLiked ? 'fill-rose-400' : ''}`} />
@@ -971,7 +971,7 @@ export default function ReaderPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 isBookmarked
                   ? 'border-gold/40 bg-gold/15 text-gold-soft'
-                  : 'border-white/15 bg-[#0E1524] text-mist-dim hover:bg-white/5'
+                  : 'border-black/15 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" />
@@ -984,7 +984,7 @@ export default function ReaderPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 isFollowing
                   ? 'border-gold/40 bg-gold/15 text-gold-soft'
-                  : 'border-white/15 bg-[#0E1524] text-mist-dim hover:bg-white/5'
+                  : 'border-black/15 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
               }`}
             >
               <UserPlus className="h-3.5 w-3.5" />
@@ -1021,7 +1021,7 @@ export default function ReaderPage() {
           </div>
         </section>
 
-        <section className="mx-auto mt-6 max-w-5xl rounded-lg border border-white/5 bg-[#161F30] p-5">
+        <section className="mx-auto mt-6 max-w-5xl rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-gold" />
@@ -1046,7 +1046,7 @@ export default function ReaderPage() {
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Tulis ulasan atau komentar Anda untuk karya ini..."
-              className="flex-1 rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none sm:text-sm"
+              className="flex-1 rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none sm:text-sm"
             />
             <button
               type="submit"
@@ -1071,7 +1071,7 @@ export default function ReaderPage() {
                 return (
                   <div
                     key={cm.id}
-                    className="flex items-start justify-between gap-3 rounded-md border border-white/5 bg-[#0E1524] p-3"
+                    className="flex items-start justify-between gap-3 rounded-md border border-black/5 bg-[#F7F1E6] p-3"
                   >
                     <div>
                       <div className="flex items-center gap-2 text-xs">

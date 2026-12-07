@@ -14,7 +14,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0E1524] p-6 text-center text-mist">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F1E6] p-6 text-center text-mist">
       <h2 className="font-serif text-2xl font-semibold text-gold">
         Terjadi Gangguan Saat Memuat Halaman
       </h2>
@@ -32,7 +32,7 @@ export default function GlobalError({
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="rounded-md border border-white/15 px-4 py-2 text-xs text-mist hover:bg-white/5"
+          className="rounded-md border border-black/15 px-4 py-2 text-xs text-mist hover:bg-black/5"
         >
           Muat Ulang Browser
         </button>

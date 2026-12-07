@@ -134,7 +134,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                     background:
                       heroBook.coverGradient ||
                       heroBook.coverColor ||
-                      'linear-gradient(135deg,#1E2A42,#0E1524)',
+                      'linear-gradient(135deg,#EDE4D2,#F7F1E6)',
                   }}
                 />
                 <video
@@ -183,7 +183,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                   <button
                     type='button'
                     onClick={() => openCreateModal('Novel')}
-                    className='inline-flex items-center gap-2 rounded-lg border border-white/15 px-5 py-2.5 text-sm font-medium text-mist transition hover:bg-white/5'
+                    className='inline-flex items-center gap-2 rounded-lg border border-black/15 px-5 py-2.5 text-sm font-medium text-mist transition hover:bg-black/5'
                   >
                     <Plus className='h-4 w-4' /> Buat Cerita Baru
                   </button>
@@ -338,7 +338,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                         style={{
                           background: b.coverImage
                             ? `url(${b.coverImage}) center/cover no-repeat`
-                            : b.coverGradient || b.coverColor || '#1E2A42',
+                            : b.coverGradient || b.coverColor || '#EDE4D2',
                         }}
                       />
                       <div className='min-w-0'>

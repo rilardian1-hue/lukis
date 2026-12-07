@@ -48,7 +48,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
         <button
           type='button'
           onClick={onOpenMenu}
-          className='rounded-md p-2 text-mist-dim hover:bg-white/5 hover:text-mist lg:hidden'
+          className='rounded-md p-2 text-mist-dim hover:bg-black/5 hover:text-mist lg:hidden'
           aria-label='Buka menu'
         >
           <Menu className='h-5 w-5' />
@@ -118,7 +118,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
             setNotifOpen((v) => !v);
             if (!notifOpen && unreadCount > 0) markNotificationsRead();
           }}
-          className='relative rounded-full p-2 text-mist-dim hover:bg-white/5 hover:text-mist'
+          className='relative rounded-full p-2 text-mist-dim hover:bg-black/5 hover:text-mist'
           aria-label='Notifikasi'
         >
           <Bell className='h-4 w-4' />
