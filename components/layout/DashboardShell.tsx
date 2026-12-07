@@ -140,7 +140,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                 <img
                   src={heroBook.coverImage || '/hero-character.png'}
                   alt={heroBook.title}
-                  className='h-full w-full object-contain object-bottom drop-shadow-2xl'
+                  className='h-full w-full object-contain object-right-bottom drop-shadow-2xl'
                   onError={(e) => {
                     (e.currentTarget as HTMLImageElement).style.display = 'none';
                   }}
