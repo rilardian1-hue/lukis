@@ -175,7 +175,7 @@ export default function EditorPage() {
 
   if (!book || !currentPage) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F1E6] p-6 text-mist">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ink p-6 text-mist">
         <p className="font-serif text-xl">Belum ada buku aktif untuk diedit.</p>
         <Link
           href="/"
@@ -599,9 +599,9 @@ export default function EditorPage() {
   const readTimeMin = Math.max(1, Math.ceil(pageWords / 200));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F1E6] text-mist">
+    <div className="flex min-h-screen flex-col bg-ink text-mist">
       {!zenMode && (
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 bg-[#FCFAF4] px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 bg-ink-surface px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
@@ -729,7 +729,7 @@ export default function EditorPage() {
       )}
 
       {!zenMode && (
-        <div className="border-b border-black/5 bg-[#FCFAF4] px-4 sm:px-6">
+        <div className="border-b border-black/5 bg-ink-surface px-4 sm:px-6">
           <div className="flex items-center gap-6 overflow-x-auto">
             {[
               { id: 'naskah', label: 'Naskah & Halaman', icon: PenTool },
@@ -762,7 +762,7 @@ export default function EditorPage() {
       {activeTab === 'naskah' && (
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:flex-row">
           {!zenMode && (
-            <aside className="w-full shrink-0 rounded-lg border border-black/5 bg-[#FCFAF4] p-4 lg:w-72">
+            <aside className="w-full shrink-0 rounded-lg border border-black/5 bg-ink-surface p-4 lg:w-72">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-mist-dim">
                   Daftar Halaman ({pages.length})
@@ -792,7 +792,7 @@ export default function EditorPage() {
                   value={pageSearch}
                   onChange={(e) => setPageSearch(e.target.value)}
                   placeholder="Cari halaman..."
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] py-1.5 pl-8 pr-2.5 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none"
+                  className="w-full rounded-md border border-black/10 bg-ink py-1.5 pl-8 pr-2.5 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none"
                 />
               </div>
 
@@ -807,7 +807,7 @@ export default function EditorPage() {
                       className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition ${
                         active
                           ? 'border border-gold/40 bg-gold/10 text-gold-soft'
-                          : 'border border-transparent bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
+                          : 'border border-transparent bg-ink text-mist-dim hover:bg-black/5'
                       }`}
                     >
                       <div className="min-w-0">
@@ -825,7 +825,7 @@ export default function EditorPage() {
           )}
 
           <section className="flex flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/5 bg-[#FCFAF4] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/5 bg-ink-surface px-4 py-3">
               <div className="flex flex-1 items-center gap-2">
                 <input
                   type="text"
@@ -836,7 +836,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="w-14 rounded border border-black/10 bg-[#F7F1E6] px-2 py-1 text-center text-xs text-gold"
+                  className="w-14 rounded border border-black/10 bg-ink px-2 py-1 text-center text-xs text-gold"
                 />
                 <input
                   type="text"
@@ -847,7 +847,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="flex-1 rounded border border-black/10 bg-[#F7F1E6] px-3 py-1 text-sm font-medium text-mist"
+                  className="flex-1 rounded border border-black/10 bg-ink px-3 py-1 text-sm font-medium text-mist"
                   placeholder="Judul halaman atau bab..."
                 />
               </div>
@@ -864,7 +864,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="mr-1 rounded border border-black/10 bg-[#F7F1E6] px-2 py-1 text-[11px] text-mist-dim"
+                  className="mr-1 rounded border border-black/10 bg-ink px-2 py-1 text-[11px] text-mist-dim"
                   title="Status Revisi Halaman"
                 >
                   <option value="draft">Draf</option>
@@ -924,7 +924,7 @@ export default function EditorPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-black/5 bg-[#FCFAF4] px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-black/5 bg-ink-surface px-3 py-2 text-xs">
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
@@ -1204,7 +1204,7 @@ export default function EditorPage() {
             </div>
 
             {noteOpen && (
-              <div className="mx-auto w-full max-w-3xl rounded-lg border border-gold/30 bg-[#FCFAF4] p-4">
+              <div className="mx-auto w-full max-w-3xl rounded-lg border border-gold/30 bg-ink-surface p-4">
                 <p className="mb-2 text-xs font-semibold text-gold">
                   Catatan Pinggir Penulis (Rahasia — Tidak Tampil ke Pembaca)
                 </p>
@@ -1218,7 +1218,7 @@ export default function EditorPage() {
                     updateBook({ ...book, pages: nextPages });
                   }}
                   placeholder="Tulis pengingat plot, riset, atau catatan kaki untuk halaman ini..."
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] p-2.5 text-xs text-mist focus:border-gold/50 focus:outline-none"
+                  className="w-full rounded-md border border-black/10 bg-ink p-2.5 text-xs text-mist focus:border-gold/50 focus:outline-none"
                 />
               </div>
             )}
@@ -1228,7 +1228,7 @@ export default function EditorPage() {
 
       {activeTab === 'kertas' && (
         <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-          <div className="rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+          <div className="rounded-lg border border-black/5 bg-ink-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-mist">
               Latar Belakang Kertas
             </h2>
@@ -1251,7 +1251,7 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+          <div className="rounded-lg border border-black/5 bg-ink-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-mist">
               Garis &amp; Pola Kertas
             </h2>
@@ -1264,7 +1264,7 @@ export default function EditorPage() {
                   className={`rounded-md border px-3.5 py-2 text-xs font-medium transition ${
                     book.paperLines === opt.id
                       ? 'border-gold bg-gold/15 text-gold'
-                      : 'border-black/10 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
+                      : 'border-black/10 bg-ink text-mist-dim hover:bg-black/5'
                   }`}
                 >
                   {opt.label}
@@ -1273,7 +1273,7 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+          <div className="space-y-4 rounded-lg border border-black/5 bg-ink-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-mist">
               Tipografi Buku (13 Pilihan Font)
             </h2>
@@ -1283,7 +1283,7 @@ export default function EditorPage() {
                 <select
                   value={book.fontFamily || 'Playfair Display'}
                   onChange={(e) => updateBook({ ...book, fontFamily: e.target.value })}
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-2 text-xs text-mist"
                 >
                   {FONT_OPTIONS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -1302,7 +1302,7 @@ export default function EditorPage() {
                     onClick={() =>
                       updateBook({ ...book, fontSize: Math.max(12, (book.fontSize || 17) - 1) })
                     }
-                    className="rounded border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs hover:bg-black/5"
+                    className="rounded border border-black/10 bg-ink px-3 py-1.5 text-xs hover:bg-black/5"
                   >
                     A-
                   </button>
@@ -1311,7 +1311,7 @@ export default function EditorPage() {
                     onClick={() =>
                       updateBook({ ...book, fontSize: Math.min(32, (book.fontSize || 17) + 1) })
                     }
-                    className="rounded border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs hover:bg-black/5"
+                    className="rounded border border-black/10 bg-ink px-3 py-1.5 text-xs hover:bg-black/5"
                   >
                     A+
                   </button>
@@ -1330,7 +1330,7 @@ export default function EditorPage() {
                       className={`rounded border px-3 py-1.5 text-xs ${
                         (book.lineHeight || 1.75) === lh
                           ? 'border-gold bg-gold/15 text-gold'
-                          : 'border-black/10 bg-[#F7F1E6] text-mist-dim'
+                          : 'border-black/10 bg-ink text-mist-dim'
                       }`}
                     >
                       {lh}x
@@ -1339,7 +1339,7 @@ export default function EditorPage() {
                 </div>
               </div>
               <div className="flex items-end">
-                <label className="flex w-full cursor-pointer items-center justify-between rounded border border-black/10 bg-[#F7F1E6] px-3 py-2 text-xs text-mist">
+                <label className="flex w-full cursor-pointer items-center justify-between rounded border border-black/10 bg-ink px-3 py-2 text-xs text-mist">
                   <span>Huruf Awal Besar (Drop Cap)</span>
                   <input
                     type="checkbox"
@@ -1356,7 +1356,7 @@ export default function EditorPage() {
 
       {activeTab === 'sampul' && (
         <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-          <div className="space-y-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+          <div className="space-y-4 rounded-lg border border-black/5 bg-ink-surface p-5">
             <h2 className="font-serif text-lg font-semibold text-mist">
               Informasi, Kontributor &amp; Sampul Buku
             </h2>
@@ -1367,7 +1367,7 @@ export default function EditorPage() {
                   type="text"
                   value={book.title}
                   onChange={(e) => updateBook({ ...book, title: e.target.value })}
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-sm text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-2 text-sm text-mist"
                 />
               </div>
               <div>
@@ -1376,7 +1376,7 @@ export default function EditorPage() {
                   type="text"
                   value={book.author}
                   onChange={(e) => updateBook({ ...book, author: e.target.value })}
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-sm text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-2 text-sm text-mist"
                 />
               </div>
               <div>
@@ -1384,7 +1384,7 @@ export default function EditorPage() {
                 <select
                   value={book.category}
                   onChange={(e) => updateBook({ ...book, category: e.target.value as BookCategory })}
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-sm text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-2 text-sm text-mist"
                 >
                   <option value="Novel">Novel</option>
                   <option value="Light Novel">Light Novel</option>
@@ -1397,7 +1397,7 @@ export default function EditorPage() {
                 <select
                   value={book.status}
                   onChange={(e) => updateBook({ ...book, status: e.target.value as BookStatus })}
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-sm text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-2 text-sm text-mist"
                 >
                   <option value="On-Going">On-Going</option>
                   <option value="Tamat">Tamat</option>
@@ -1422,7 +1422,7 @@ export default function EditorPage() {
                 rows={3}
                 value={book.synopsis}
                 onChange={(e) => updateBook({ ...book, synopsis: e.target.value })}
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-sm text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-2 text-sm text-mist"
               />
             </div>
 
@@ -1434,7 +1434,7 @@ export default function EditorPage() {
                   value={book.publisher || ''}
                   onChange={(e) => updateBook({ ...book, publisher: e.target.value })}
                   placeholder="Penerbit Xianlywrts"
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
@@ -1444,7 +1444,7 @@ export default function EditorPage() {
                   value={book.isbn || ''}
                   onChange={(e) => updateBook({ ...book, isbn: e.target.value })}
                   placeholder="978-602-xxxxx-x-x"
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
@@ -1454,7 +1454,7 @@ export default function EditorPage() {
                   value={book.printYear || ''}
                   onChange={(e) => updateBook({ ...book, printYear: e.target.value })}
                   placeholder="2026"
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
@@ -1464,7 +1464,7 @@ export default function EditorPage() {
                   value={book.edition || ''}
                   onChange={(e) => updateBook({ ...book, edition: e.target.value })}
                   placeholder="Cetakan Pertama"
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
@@ -1479,7 +1479,7 @@ export default function EditorPage() {
                     })
                   }
                   placeholder="Opsional..."
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
@@ -1494,7 +1494,7 @@ export default function EditorPage() {
                     })
                   }
                   placeholder="Opsional..."
-                  className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                  className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
                 />
               </div>
             </div>
@@ -1525,7 +1525,7 @@ export default function EditorPage() {
                     title={g.label}
                   />
                 ))}
-                <label className="cursor-pointer rounded-md border border-black/15 bg-[#F7F1E6] px-3 py-2 text-xs text-mist-dim hover:bg-black/5">
+                <label className="cursor-pointer rounded-md border border-black/15 bg-ink px-3 py-2 text-xs text-mist-dim hover:bg-black/5">
                   Unggah Cover
                   <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                 </label>
@@ -1548,7 +1548,7 @@ export default function EditorPage() {
 
       {activeTab === 'dunia' && (
         <div className="mx-auto grid w-full max-w-4xl gap-6 p-6 md:grid-cols-2">
-          <div className="rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+          <div className="rounded-lg border border-black/5 bg-ink-surface p-5">
             <div className="mb-3 flex items-center gap-2 text-gold">
               <Users className="h-4 w-4" />
               <h2 className="font-serif text-lg font-semibold text-mist">
@@ -1562,21 +1562,21 @@ export default function EditorPage() {
                 value={newCharName}
                 onChange={(e) => setNewCharName(e.target.value)}
                 placeholder="Nama tokoh..."
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newCharRole}
                 onChange={(e) => setNewCharRole(e.target.value)}
                 placeholder="Peran (Protagonis, Antagonis...)"
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newCharDesc}
                 onChange={(e) => setNewCharDesc(e.target.value)}
                 placeholder="Deskripsi singkat..."
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
               />
               <button
                 type="button"
@@ -1608,7 +1608,7 @@ export default function EditorPage() {
               {(book.characters || []).map((ch) => (
                 <div
                   key={ch.id}
-                  className="flex items-start justify-between rounded-md border border-black/5 bg-[#F7F1E6] p-2.5 text-xs"
+                  className="flex items-start justify-between rounded-md border border-black/5 bg-ink p-2.5 text-xs"
                 >
                   <div>
                     <p className="font-semibold text-mist">
@@ -1633,7 +1633,7 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+          <div className="rounded-lg border border-black/5 bg-ink-surface p-5">
             <div className="mb-3 flex items-center gap-2 text-gold">
               <MapPin className="h-4 w-4" />
               <h2 className="font-serif text-lg font-semibold text-mist">
@@ -1647,21 +1647,21 @@ export default function EditorPage() {
                 value={newLocName}
                 onChange={(e) => setNewLocName(e.target.value)}
                 placeholder="Nama lokasi..."
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newLocType}
                 onChange={(e) => setNewLocType(e.target.value)}
                 placeholder="Jenis (Kota, Hutan, Akademi...)"
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newLocDesc}
                 onChange={(e) => setNewLocDesc(e.target.value)}
                 placeholder="Suasana & catatan dunia..."
-                className="w-full rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+                className="w-full rounded-md border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
               />
               <button
                 type="button"
@@ -1693,7 +1693,7 @@ export default function EditorPage() {
               {(book.locations || []).map((loc) => (
                 <div
                   key={loc.id}
-                  className="flex items-start justify-between rounded-md border border-black/5 bg-[#F7F1E6] p-2.5 text-xs"
+                  className="flex items-start justify-between rounded-md border border-black/5 bg-ink p-2.5 text-xs"
                 >
                   <div>
                     <p className="font-semibold text-mist">
@@ -1722,7 +1722,7 @@ export default function EditorPage() {
 
       {splitModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-lg border border-black/10 bg-[#FCFAF4] p-6 shadow-2xl">
+          <div className="w-full max-w-md rounded-lg border border-black/10 bg-ink-surface p-6 shadow-2xl">
             <h3 className="font-serif text-xl font-semibold text-mist">
               Pindahkan Teks yang Melebihi Batas
             </h3>
@@ -1735,7 +1735,7 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => handleApplySplit('next-page')}
-                className="flex w-full items-start gap-3 rounded-md border border-black/10 bg-[#F7F1E6] p-3 text-left hover:border-gold/50"
+                className="flex w-full items-start gap-3 rounded-md border border-black/10 bg-ink p-3 text-left hover:border-gold/50"
               >
                 <FilePlus2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                 <div>
@@ -1751,7 +1751,7 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => handleApplySplit('new-chapter')}
-                className="flex w-full items-start gap-3 rounded-md border border-black/10 bg-[#F7F1E6] p-3 text-left hover:border-gold/50"
+                className="flex w-full items-start gap-3 rounded-md border border-black/10 bg-ink p-3 text-left hover:border-gold/50"
               >
                 <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                 <div>

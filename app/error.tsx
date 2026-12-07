@@ -14,7 +14,7 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F1E6] p-6 text-center text-mist">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-ink p-6 text-center text-mist">
       <h2 className="font-serif text-2xl font-semibold text-gold">
         Terjadi Gangguan Saat Memuat Halaman
       </h2>

@@ -14,26 +14,25 @@ const config: Config = {
       },
       colors: {
         ink: {
-          DEFAULT: '#F7F1E6',
-          surface: '#FCFAF4',
-          elevated: '#EDE4D2',
-          line: '#E3D8C4',
+          DEFAULT: 'rgb(var(--bg) / <alpha-value>)',
+          surface: 'rgb(var(--surface) / <alpha-value>)',
+          elevated: 'rgb(var(--surface-2) / <alpha-value>)',
+          line: 'rgb(var(--line) / <alpha-value>)',
         },
         gold: {
-          DEFAULT: '#B4472A',
-          soft: '#CF6B4A',
-          dim: '#8F3A20',
+          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          soft: 'rgb(var(--accent) / <alpha-value>)',
+          dim: 'rgb(var(--accent) / <alpha-value>)',
         },
         mist: {
-          DEFAULT: '#1C1917',
-          dim: '#5C5245',
-          faint: '#8A7E6B',
+          DEFAULT: 'rgb(var(--ink) / <alpha-value>)',
+          dim: 'rgb(var(--ink-muted) / <alpha-value>)',
+          faint: 'rgb(var(--ink-muted) / <alpha-value>)',
         },
       },
       boxShadow: {
-        card: '0 10px 30px -12px rgba(0,0,0,0.55)',
-        lift: '0 20px 45px -18px rgba(0,0,0,0.65)',
-        glow: '0 0 0 1px rgba(217,169,78,0.35)',
+        card: 'var(--shadow-card)',
+        lift: 'var(--shadow-lift)',
       },
       borderRadius: {
         xl2: '14px',

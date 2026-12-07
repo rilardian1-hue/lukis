@@ -265,7 +265,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-4xl rounded-lg border border-black/10 bg-[#FCFAF4] p-5 shadow-2xl">
+      <div className="w-full max-w-4xl rounded-lg border border-black/10 bg-ink-surface p-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-black/10 pb-3">
           <h2 className="font-serif text-lg font-semibold text-mist">
             Kanvas Ilustrasi &amp; Panel Manga
@@ -297,7 +297,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
                 className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 ${
                   tool === t.id
                     ? 'border-gold bg-gold/20 text-gold-soft'
-                    : 'border-black/10 bg-[#F7F1E6] text-mist-dim'
+                    : 'border-black/10 bg-ink text-mist-dim'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -325,7 +325,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="h-8 w-9 cursor-pointer rounded border border-black/10 bg-[#F7F1E6]"
+            className="h-8 w-9 cursor-pointer rounded border border-black/10 bg-ink"
             title="Pilih Warna"
           />
 
@@ -342,7 +342,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleFillBg}
-            className="inline-flex items-center gap-1 rounded border border-black/10 bg-[#F7F1E6] px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
+            className="inline-flex items-center gap-1 rounded border border-black/10 bg-ink px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
           >
             <PaintBucket className="h-3.5 w-3.5" />
             Isi
@@ -354,7 +354,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 ${
               showGrid
                 ? 'border-gold bg-gold/20 text-gold-soft'
-                : 'border-black/10 bg-[#F7F1E6] text-mist-dim'
+                : 'border-black/10 bg-ink text-mist-dim'
             }`}
           >
             <Grid3x3 className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleStampBubble}
-            className="inline-flex items-center gap-1 rounded border border-black/10 bg-[#F7F1E6] px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
+            className="inline-flex items-center gap-1 rounded border border-black/10 bg-ink px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
             title="Stempel Balon Dialog Manga"
           >
             <MessageCircle className="h-3.5 w-3.5" />
@@ -374,7 +374,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleFlipHorizontal}
-            className="inline-flex items-center gap-1 rounded border border-black/10 bg-[#F7F1E6] px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
+            className="inline-flex items-center gap-1 rounded border border-black/10 bg-ink px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
             title="Balik Cermin Horizontal"
           >
             <FlipHorizontal className="h-3.5 w-3.5" />
@@ -384,7 +384,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleMonochrome}
-            className="inline-flex items-center gap-1 rounded border border-black/10 bg-[#F7F1E6] px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
+            className="inline-flex items-center gap-1 rounded border border-black/10 bg-ink px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
             title="Filter Hitam-Putih Manga"
           >
             <Contrast className="h-3.5 w-3.5" />
@@ -394,7 +394,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleUndo}
-            className="inline-flex items-center gap-1 rounded border border-black/10 bg-[#F7F1E6] px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
+            className="inline-flex items-center gap-1 rounded border border-black/10 bg-ink px-2.5 py-1.5 text-mist-dim hover:bg-black/5"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Undo
@@ -416,7 +416,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
             placeholder="Sisipkan teks / dialog ke kanvas..."
-            className="flex-1 rounded border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-xs text-mist"
+            className="flex-1 rounded border border-black/10 bg-ink px-3 py-1.5 text-xs text-mist"
           />
           <button
             type="button"

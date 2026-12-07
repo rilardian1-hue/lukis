@@ -46,7 +46,7 @@ export default function WelcomeStudioPage() {
     .slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-[#F7F1E6] text-mist">
+    <div className="min-h-screen bg-ink text-mist">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       <div className="flex min-h-screen flex-col lg:pl-64">
@@ -69,7 +69,7 @@ export default function WelcomeStudioPage() {
                 atau lanjutkan draf terakhir Anda langsung ke Studio Penulisan.
               </p>
 
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-black/10 bg-[#FCFAF4] px-3.5 py-2.5 text-xs italic text-mist-dim">
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-black/10 bg-ink-surface px-3.5 py-2.5 text-xs italic text-mist-dim">
                 <span>&ldquo;{DAILY_QUOTES[quoteIdx % DAILY_QUOTES.length]}&rdquo;</span>
                 <button
                   type="button"
@@ -101,7 +101,7 @@ export default function WelcomeStudioPage() {
             </div>
 
             <div className="flex justify-center">
-              <div className="relative flex h-64 w-52 flex-col justify-between rounded-lg border border-gold/30 bg-gradient-to-br from-[#2a1f14] via-[#1b1815] to-[#F7F1E6] p-5 shadow-2xl">
+              <div className="relative flex h-64 w-52 flex-col justify-between rounded-lg border border-gold/30 bg-gradient-to-br from-gold/15 via-ink-surface to-ink p-5">
                 <div className="flex items-center justify-between text-xs text-gold/90">
                   <span>EDISI STUDIO</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -136,7 +136,7 @@ export default function WelcomeStudioPage() {
                   key={fmt.category}
                   type="button"
                   onClick={() => openCreateModal(fmt.category)}
-                  className="flex flex-col justify-between rounded-lg border border-black/5 bg-[#FCFAF4] p-4 text-left transition hover:-translate-y-0.5 hover:border-gold/40"
+                  className="flex flex-col justify-between rounded-lg border border-black/5 bg-ink-surface p-4 text-left transition hover:-translate-y-0.5 hover:border-gold/40"
                 >
                   <div>
                     <div className="mb-3 inline-flex rounded-md bg-gold/10 p-2 text-gold">
@@ -169,7 +169,7 @@ export default function WelcomeStudioPage() {
             </div>
 
             {recentDrafts.length === 0 ? (
-              <div className="mt-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-6 text-xs text-mist-dim">
+              <div className="mt-4 rounded-lg border border-black/5 bg-ink-surface p-6 text-xs text-mist-dim">
                 Belum ada draf pribadi. Klik salah satu format di atas untuk memulai buku pertama Anda.
               </div>
             ) : (
@@ -177,7 +177,7 @@ export default function WelcomeStudioPage() {
                 {recentDrafts.map((book) => (
                   <div
                     key={book.id}
-                    className="flex items-center justify-between gap-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-4"
+                    className="flex items-center justify-between gap-4 rounded-lg border border-black/5 bg-ink-surface p-4"
                   >
                     <div className="min-w-0">
                       <p className="text-[11px] uppercase tracking-wider text-gold">

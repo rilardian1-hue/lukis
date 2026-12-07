@@ -134,7 +134,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                     background:
                       heroBook.coverGradient ||
                       heroBook.coverColor ||
-                      'linear-gradient(135deg,#EDE4D2,#F7F1E6)',
+                      'rgb(var(--surface-2))',
                   }}
                 />
                 <video

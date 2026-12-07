@@ -29,9 +29,17 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const themeInit = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`;
   return (
-    <html lang="id" className={`${playfair.variable} ${jakarta.variable} dark`}>
-      <body className="min-h-screen bg-[#F7F1E6] font-sans text-mist antialiased selection:bg-gold/20 selection:text-gold">
+    <html
+      lang="id"
+      className={`${playfair.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
+      <body className="min-h-screen bg-ink font-sans text-mist antialiased">
         <KertasLokaProvider>
           {children}
           <GlobalModals />

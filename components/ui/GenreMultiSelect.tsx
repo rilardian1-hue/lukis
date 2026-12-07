@@ -43,7 +43,7 @@ export function GenreMultiSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-1.5 text-left text-xs text-mist focus:border-gold/60 focus:outline-none"
+        className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-md border border-black/10 bg-ink px-3 py-1.5 text-left text-xs text-mist focus:border-gold/60 focus:outline-none"
       >
         <div className="flex flex-wrap gap-1.5">
           {selected.length === 0 ? (
@@ -84,7 +84,7 @@ export function GenreMultiSelect({
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 z-50 mt-1.5 rounded-md border border-black/10 bg-[#FCFAF4] p-2.5 shadow-2xl">
+        <div className="absolute left-0 right-0 z-50 mt-1.5 rounded-md border border-black/10 bg-ink-surface p-2.5 shadow-2xl">
           <div className="mb-2 flex items-center justify-between text-[11px] text-mist-dim">
             <span>Pilih hingga {maxGenres} genre</span>
             <button
@@ -106,7 +106,7 @@ export function GenreMultiSelect({
                   className={`flex items-center justify-between rounded border px-2.5 py-1.5 text-left text-xs transition ${
                     active
                       ? 'border-gold/50 bg-gold/15 text-gold-soft'
-                      : 'border-black/5 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
+                      : 'border-black/5 bg-ink text-mist-dim hover:bg-black/5'
                   }`}
                 >
                   <span className="truncate">{g}</span>

@@ -449,7 +449,7 @@ export default function ReaderPage() {
 
   if (!book) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F1E6] p-6 text-mist">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-ink p-6 text-mist">
         <p className="font-serif text-xl">Buku tidak ditemukan.</p>
         <Link
           href="/"
@@ -558,8 +558,8 @@ export default function ReaderPage() {
   };
 
   return (
-    <div ref={readerContainerRef} className="min-h-screen bg-[#F7F1E6] text-mist">
-      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-black/10 bg-[#FCFAF4] px-4 py-3 sm:px-6">
+    <div ref={readerContainerRef} className="min-h-screen bg-ink text-mist">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 border-b border-black/10 bg-ink-surface px-4 py-3 sm:px-6">
         <div className="flex items-center gap-3">
           <Link
             href="/"
@@ -702,7 +702,7 @@ export default function ReaderPage() {
             <Columns2 className="h-3.5 w-3.5" />
           </button>
 
-          <div className="hidden items-center gap-1 rounded-md border border-black/10 bg-[#F7F1E6] px-1.5 py-1 lg:flex">
+          <div className="hidden items-center gap-1 rounded-md border border-black/10 bg-ink px-1.5 py-1 lg:flex">
             <button
               type="button"
               onClick={() =>
@@ -787,7 +787,7 @@ export default function ReaderPage() {
       </header>
 
       {highlightsOpen && (
-        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-black/10 bg-[#FCFAF4] p-4 shadow-xl">
+        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-black/10 bg-ink-surface p-4 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-serif text-sm font-semibold text-mist">
               Kutipan Favorit Tersimpan ({highlights.length})
@@ -807,7 +807,7 @@ export default function ReaderPage() {
           ) : (
             <div className="max-h-48 space-y-2 overflow-y-auto">
               {highlights.map((h) => (
-                <div key={h.id} className="rounded border border-black/5 bg-[#F7F1E6] p-2.5 text-xs">
+                <div key={h.id} className="rounded border border-black/5 bg-ink p-2.5 text-xs">
                   <p className="italic text-mist">&ldquo;{h.text}&rdquo;</p>
                   <p className="mt-1 text-[10px] text-gold">Hal. {h.page}</p>
                 </div>
@@ -818,7 +818,7 @@ export default function ReaderPage() {
       )}
 
       {tocOpen && (
-        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-black/10 bg-[#FCFAF4] p-4 shadow-xl">
+        <div className="mx-auto mt-3 max-w-5xl rounded-lg border border-black/10 bg-ink-surface p-4 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="font-serif text-sm font-semibold text-mist">
               Daftar Isi Interaktif
@@ -840,7 +840,7 @@ export default function ReaderPage() {
                   goToSpread(Math.floor(idx / stepSize));
                   setTocOpen(false);
                 }}
-                className="truncate rounded border border-black/5 bg-[#F7F1E6] px-3 py-1.5 text-left text-xs text-mist-dim hover:border-gold/40"
+                className="truncate rounded border border-black/5 bg-ink px-3 py-1.5 text-left text-xs text-mist-dim hover:border-gold/40"
               >
                 {s.kind === 'cover' ? 'Sampul Depan' : `${s.page.label}. ${s.page.title}`}
               </button>
@@ -892,7 +892,7 @@ export default function ReaderPage() {
           </div>
         </div>
 
-        <div className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-lg border border-black/5 bg-[#FCFAF4] px-4 py-3">
+        <div className="mx-auto mt-5 flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-lg border border-black/5 bg-ink-surface px-4 py-3">
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -950,7 +950,7 @@ export default function ReaderPage() {
           </div>
         </div>
 
-        <section className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-lg border border-black/5 bg-[#FCFAF4] p-4">
+        <section className="mx-auto mt-6 flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-lg border border-black/5 bg-ink-surface p-4">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -958,7 +958,7 @@ export default function ReaderPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 isLiked
                   ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-                  : 'border-black/15 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
+                  : 'border-black/15 bg-ink text-mist-dim hover:bg-black/5'
               }`}
             >
               <Heart className={`h-3.5 w-3.5 ${isLiked ? 'fill-rose-400' : ''}`} />
@@ -971,7 +971,7 @@ export default function ReaderPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 isBookmarked
                   ? 'border-gold/40 bg-gold/15 text-gold-soft'
-                  : 'border-black/15 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
+                  : 'border-black/15 bg-ink text-mist-dim hover:bg-black/5'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" />
@@ -984,7 +984,7 @@ export default function ReaderPage() {
               className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
                 isFollowing
                   ? 'border-gold/40 bg-gold/15 text-gold-soft'
-                  : 'border-black/15 bg-[#F7F1E6] text-mist-dim hover:bg-black/5'
+                  : 'border-black/15 bg-ink text-mist-dim hover:bg-black/5'
               }`}
             >
               <UserPlus className="h-3.5 w-3.5" />
@@ -1021,7 +1021,7 @@ export default function ReaderPage() {
           </div>
         </section>
 
-        <section className="mx-auto mt-6 max-w-5xl rounded-lg border border-black/5 bg-[#FCFAF4] p-5">
+        <section className="mx-auto mt-6 max-w-5xl rounded-lg border border-black/5 bg-ink-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <MessageSquare className="h-4 w-4 text-gold" />
@@ -1046,7 +1046,7 @@ export default function ReaderPage() {
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Tulis ulasan atau komentar Anda untuk karya ini..."
-              className="flex-1 rounded-md border border-black/10 bg-[#F7F1E6] px-3 py-2 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none sm:text-sm"
+              className="flex-1 rounded-md border border-black/10 bg-ink px-3 py-2 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none sm:text-sm"
             />
             <button
               type="submit"
@@ -1071,7 +1071,7 @@ export default function ReaderPage() {
                 return (
                   <div
                     key={cm.id}
-                    className="flex items-start justify-between gap-3 rounded-md border border-black/5 bg-[#F7F1E6] p-3"
+                    className="flex items-start justify-between gap-3 rounded-md border border-black/5 bg-ink p-3"
                   >
                     <div>
                       <div className="flex items-center gap-2 text-xs">

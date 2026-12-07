@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Coins, Menu, Search, Sparkles } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { CHANGELOG_RELEASES, GENRE_OPTIONS, getActiveChangelogInfo } from '@/lib/store';
 
 interface TopbarProps {
@@ -43,7 +44,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
   }, []);
 
   return (
-    <header className='sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-ink-line bg-ink-surface/90 px-4 backdrop-blur-md sm:px-6'>
+    <header className='sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-ink-line bg-ink-surface px-4 sm:px-6'>
       <div className='flex items-center gap-3'>
         <button
           type='button'
@@ -149,6 +150,8 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
             </div>
           </div>
         )}
+
+        <ThemeToggle />
 
         {user && profile.photoURL ? (
           <Link href='/settings?tab=profil' title='Profil & Pengaturan'>
