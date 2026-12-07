@@ -137,7 +137,18 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                       'linear-gradient(135deg,#1E2A42,#0E1524)',
                   }}
                 />
-                <div className='absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-transparent sm:via-ink/70' />
+                <video
+                  className='absolute inset-0 h-full w-full object-cover'
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload='auto'
+                  aria-hidden='true'
+                >
+                  <source src='/video_03de2677ea81.mp4' type='video/mp4' />
+                </video>
+                <div className='absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/60 to-transparent' />
               </div>
               <div className='pointer-events-none absolute bottom-0 right-0 hidden h-[116%] w-[52%] sm:block'>
                 <img
