@@ -107,6 +107,7 @@ export async function syncBookToCloud(book: Book, user: User | null): Promise<vo
     synopsis: String(book.synopsis || '').slice(0, 1000),
     coverColor: String(book.coverColor || '#92400e').slice(0, 40),
     coverGradient: String(book.coverGradient || '').slice(0, 200),
+    coverImage: book.coverImage && book.coverImage.length < 900000 ? String(book.coverImage) : '',
     published: Boolean(book.published),
     status: String(book.status || 'On-Going').slice(0, 30),
     tags: Array.isArray(book.tags) ? book.tags.slice(0, 10) : [],

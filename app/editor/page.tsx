@@ -529,12 +529,40 @@ export default function EditorPage() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        updateBook({ ...book, coverImage: reader.result });
-        showToast('Gambar sampul berhasil diperbarui.');
-      }
+      if (typeof reader.result !== 'string') return;
+      const raw = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        let compressed = raw;
+        try {
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (ctx) ctx.drawImage(img, 0, 0, w, h);
+          compressed = canvas.toDataURL('image/jpeg', 0.8);
+        } catch {
+          compressed = raw;
+        }
+        const updatedBook = { ...book, coverImage: compressed };
+        updateBook(updatedBook);
+        if (book.published) publishBook(updatedBook, true);
+        showToast('Gambar sampul diperbarui & disinkron ke Cloud.');
+      };
+      img.onerror = () => {
+        const updatedBook = { ...book, coverImage: raw };
+        updateBook(updatedBook);
+        if (book.published) publishBook(updatedBook, true);
+        showToast('Gambar sampul diperbarui.');
+      };
+      img.src = raw;
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handlePublishToggle = async () => {
