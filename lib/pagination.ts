@@ -1,3 +1,5 @@
+import type { BookPage } from './types';
+
 // Batas kapasitas 1 halaman fisik buku (sesuai referensi ~22 baris / ~1450 karakter)
 export const MAX_LINES_PER_PAGE = 22;
 export const MAX_CHARS_PER_PAGE = 1450;
@@ -96,5 +98,21 @@ export function splitOverflowContent(html: string): {
     currentHtml: toHtml(pages[0] || []),
     overflowChunks: pages.slice(1).map(toHtml),
   };
+}
+
+// Hitung jumlah halaman "tampil" (setelah pemecahan otomatis) persis seperti di Reader.
+// Dipakai agar jumlah halaman di kartu buku SAMA dengan yang tampil di Reader.
+export function countDisplayPages(pages: BookPage[] | undefined): number {
+  let count = 0;
+  for (const p of pages || []) {
+    const content = p.content || '';
+    if (p.type === 'chapter' && !content.includes('<img') && isPageOverflowing(content)) {
+      const { overflowChunks } = splitOverflowContent(content);
+      count += 1 + overflowChunks.length;
+    } else {
+      count += 1;
+    }
+  }
+  return count;
 }
 

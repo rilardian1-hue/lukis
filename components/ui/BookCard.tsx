@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Bookmark, Check, Eye, Heart, Link2, PenTool, Star } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
+import { countDisplayPages } from '@/lib/pagination';
 import type { Book } from '@/lib/types';
 
 interface BookCardProps {
@@ -14,6 +15,7 @@ export function BookCard({ book }: BookCardProps) {
   const {
     user,
     profile,
+    settings,
     setActiveBookId,
     toggleLikeBook,
     toggleBookmarkBook,
@@ -25,6 +27,12 @@ export function BookCard({ book }: BookCardProps) {
   const isLiked = profile.likedBookIds.includes(book.id);
   const isBookmarked = profile.bookmarkedBookIds.includes(book.id);
   const isMine = Boolean(book.isMine || (user && book.ownerUid === user.uid));
+
+  const stepSize = settings.readerSpreadMode === 'single' ? 1 : 2;
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil((1 + countDisplayPages(book.pages)) / stepSize)),
+    [book.pages, stepSize]
+  );
 
   const handleCopyLink = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -101,7 +109,7 @@ export function BookCard({ book }: BookCardProps) {
         <div className='relative flex items-end justify-between text-white/85'>
           <BookOpen className='h-5 w-5' />
           <span className='text-[11px] font-medium'>
-            {book.pages?.length || book.pagesCount} hal.
+            {totalPages} hal.
           </span>
         </div>
       </div>
