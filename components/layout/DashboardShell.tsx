@@ -130,13 +130,24 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
               <div
                 className='absolute inset-0'
                 style={{
-                  background: heroBook.coverImage
-                    ? `url(${heroBook.coverImage}) center/cover no-repeat`
-                    : heroBook.coverGradient || heroBook.coverColor || 'linear-gradient(135deg,#1E2A42,#0E1524)',
+                  background:
+                    heroBook.coverGradient ||
+                    heroBook.coverColor ||
+                    'linear-gradient(135deg,#1E2A42,#0E1524)',
                 }}
               />
-              <div className='absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-transparent' />
-              <div className='relative flex flex-col gap-4 p-6 sm:p-10 lg:max-w-2xl'>
+              <div className='pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] sm:block'>
+                <img
+                  src={heroBook.coverImage || '/hero-character.png'}
+                  alt={heroBook.title}
+                  className='h-full w-full object-contain object-bottom drop-shadow-2xl'
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).style.display = 'none';
+                  }}
+                />
+              </div>
+              <div className='absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-transparent sm:via-ink/70' />
+              <div className='relative flex flex-col gap-4 p-6 sm:p-10 lg:max-w-xl'>
                 <span className='inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-medium text-gold'>
                   <Sparkles className='h-3.5 w-3.5' /> Karya Unggulan
                 </span>
