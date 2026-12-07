@@ -200,10 +200,10 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                   key={g}
                   type='button'
                   onClick={() => setSelectedGenre(g)}
-                  className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  className={`whitespace-nowrap border-b-2 pb-1 text-xs font-medium transition-colors ${
                     active
-                      ? 'border-gold/40 bg-gold/15 text-gold'
-                      : 'border-ink-line bg-ink-surface text-mist-dim hover:text-mist'
+                      ? 'border-gold text-gold'
+                      : 'border-transparent text-mist-dim hover:text-mist'
                   }`}
                 >
                   {g}

@@ -184,7 +184,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   { label: 'Cerpen', href: '/?tab=Cerpen', tab: 'Cerpen' as DashboardTab, icon: FileText },
                   { label: 'Tersimpan', href: '/?tab=bookmarks', tab: 'Tersimpan' as DashboardTab, icon: Bookmark },
                 ].map((sub) => {
-                  const SubIcon = sub.icon;
                   return (
                     <Link
                       key={sub.label}
@@ -195,7 +194,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                       }}
                       className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                     >
-                      <SubIcon className='h-3.5 w-3.5 shrink-0' />
                       <span>{sub.label}</span>
                     </Link>
                   );
@@ -229,7 +227,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   { label: 'Kanvas Gambar & Eraser', href: `${editorBase}${editorJoin}tab=naskah&openCanvas=1`, tab: 'naskah' as EditorTab, canvas: true, icon: Brush },
                   { label: 'Tokoh & Dunia', href: `${editorBase}${editorJoin}tab=dunia`, tab: 'dunia' as EditorTab, canvas: false, icon: Globe2 },
                 ].map((sub) => {
-                  const SubIcon = sub.icon;
                   return (
                     <Link
                       key={sub.label}
@@ -241,7 +238,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                       }}
                       className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                     >
-                      <SubIcon className='h-3.5 w-3.5 shrink-0' />
                       <span>{sub.label}</span>
                     </Link>
                   );
@@ -289,7 +285,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   }}
                   className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
-                  <UserCircle2 className='h-3.5 w-3.5 shrink-0' />
                   <span>Profil &amp; Kartu Penulis</span>
                 </Link>
                 <Link
@@ -300,7 +295,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   }}
                   className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
-                  <CalendarDays className='h-3.5 w-3.5 shrink-0' />
                   <span>Jadwal Rilis &amp; Streak</span>
                 </Link>
                 <Link
@@ -311,7 +305,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   }}
                   className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
-                  <SlidersHorizontal className='h-3.5 w-3.5 shrink-0' />
                   <span>Preferensi Studio</span>
                 </Link>
                 <button
@@ -322,7 +315,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   }}
                   className='flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
-                  <Award className='h-3.5 w-3.5 shrink-0' />
                   <span>Statistik &amp; Lencana</span>
                 </button>
                 <Link
@@ -333,7 +325,6 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   }}
                   className='flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-mist-dim transition hover:bg-black/5 hover:text-mist'
                 >
-                  <Database className='h-3.5 w-3.5 shrink-0' />
                   <span>Data &amp; Backup</span>
                 </Link>
               </div>

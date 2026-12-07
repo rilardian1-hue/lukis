@@ -90,12 +90,12 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
       </div>
 
       <div className='relative flex items-center gap-2.5 sm:gap-3'>
-        <span className='hidden rounded-full border border-ink-line bg-ink px-2.5 py-1 text-xs text-mist-dim md:inline-block'>
+        <span className='hidden text-xs text-mist-faint md:inline-block'>
           {totalAuthorWords}/{settings.dailyWordGoal} kata
         </span>
 
         <div
-          className='hidden items-center gap-1.5 rounded-full border border-ink-line bg-ink px-2.5 py-1 text-xs text-gold sm:flex'
+          className='hidden items-center gap-1.5 text-xs text-gold sm:flex'
           title='Koin Penulis'
         >
           <Coins className='h-3.5 w-3.5' />
@@ -105,7 +105,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
         <button
           type='button'
           onClick={openChangelogModal}
-          className='relative inline-flex items-center gap-1.5 rounded-full border border-ink-line bg-ink px-2.5 py-1.5 text-xs text-mist hover:border-gold/40 hover:text-gold'
+          className='relative inline-flex items-center gap-1.5 text-xs text-mist-dim hover:text-gold'
           title='Lihat Update Terbaru'
         >
           <Sparkles className='h-3.5 w-3.5 text-gold' />
