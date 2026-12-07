@@ -126,17 +126,20 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
 
         <main className='mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8'>
           {heroBook && (
-            <section className='animate-fade-in-up relative mb-8 overflow-hidden rounded-2xl border border-ink-line'>
-              <div
-                className='absolute inset-0'
-                style={{
-                  background:
-                    heroBook.coverGradient ||
-                    heroBook.coverColor ||
-                    'linear-gradient(135deg,#1E2A42,#0E1524)',
-                }}
-              />
-              <div className='pointer-events-none absolute inset-y-0 right-0 hidden w-[55%] sm:block'>
+            <section className='animate-fade-in-up relative mb-8 mt-6 rounded-2xl'>
+              <div className='absolute inset-0 overflow-hidden rounded-2xl border border-ink-line'>
+                <div
+                  className='absolute inset-0'
+                  style={{
+                    background:
+                      heroBook.coverGradient ||
+                      heroBook.coverColor ||
+                      'linear-gradient(135deg,#1E2A42,#0E1524)',
+                  }}
+                />
+                <div className='absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-transparent sm:via-ink/70' />
+              </div>
+              <div className='pointer-events-none absolute bottom-0 right-0 hidden h-[116%] w-[52%] sm:block'>
                 <img
                   src={heroBook.coverImage || '/hero-character.png'}
                   alt={heroBook.title}
@@ -146,7 +149,6 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                   }}
                 />
               </div>
-              <div className='absolute inset-0 bg-gradient-to-r from-ink via-ink/90 to-transparent sm:via-ink/70' />
               <div className='relative flex flex-col gap-4 p-6 sm:p-10 lg:max-w-xl'>
                 <span className='inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-medium text-gold'>
                   <Sparkles className='h-3.5 w-3.5' /> Karya Unggulan
