@@ -126,7 +126,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
 
         <main className='mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8'>
           {heroBook && (
-            <section className='relative mb-8 overflow-hidden rounded-2xl border border-ink-line'>
+            <section className='animate-fade-in-up relative mb-8 overflow-hidden rounded-2xl border border-ink-line'>
               <div
                 className='absolute inset-0'
                 style={{

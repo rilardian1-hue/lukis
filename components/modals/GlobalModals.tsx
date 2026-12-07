@@ -539,7 +539,7 @@ export function GlobalModals() {
       )}
 
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-[60] max-w-sm rounded-md border border-gold/30 bg-[#161F30] px-4 py-3 text-xs text-mist shadow-2xl">
+        <div className="animate-toast-in fixed bottom-5 right-5 z-[60] max-w-sm rounded-lg border border-gold/30 bg-[#161F30] px-4 py-3 text-xs text-mist shadow-lift">
           {toastMessage}
         </div>
       )}
