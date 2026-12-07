@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, Bookmark, Eye, Heart, PenTool, Star } from 'lucide-react';
+import { ArrowRight, BookOpen, Bookmark, Check, Eye, Heart, Link2, PenTool, Star } from 'lucide-react';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
 import type { Book } from '@/lib/types';
 
@@ -17,11 +17,40 @@ export function BookCard({ book }: BookCardProps) {
     setActiveBookId,
     toggleLikeBook,
     toggleBookmarkBook,
+    showToast,
   } = useKertasLoka();
+
+  const [copied, setCopied] = useState(false);
 
   const isLiked = profile.likedBookIds.includes(book.id);
   const isBookmarked = profile.bookmarkedBookIds.includes(book.id);
   const isMine = Boolean(book.isMine || (user && book.ownerUid === user.uid));
+
+  const handleCopyLink = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const url = `${window.location.origin}/reader?bookId=${encodeURIComponent(book.id)}`;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      setCopied(true);
+      showToast('Tautan buku disalin ke clipboard.');
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      showToast(url);
+    }
+  };
 
   return (
     <article className="group flex flex-col justify-between rounded-lg border border-white/5 bg-[#1E1E1E] p-4 transition duration-200 hover:-translate-y-1 hover:border-amber-500/30">
@@ -45,6 +74,18 @@ export function BookCard({ book }: BookCardProps) {
                   Draf
                 </span>
               )}
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                title={copied ? 'Tautan tersalin!' : 'Salin Tautan Buku'}
+                className={`rounded p-1 backdrop-blur-sm transition ${
+                  copied
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-black/45 text-zinc-200 hover:bg-black/70'
+                }`}
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
+              </button>
               <button
                 type="button"
                 onClick={() => toggleBookmarkBook(book.id)}
