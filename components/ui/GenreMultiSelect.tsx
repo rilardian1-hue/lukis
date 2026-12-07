@@ -43,16 +43,16 @@ export function GenreMultiSelect({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-left text-xs text-zinc-100 focus:border-amber-500/60 focus:outline-none"
+        className="flex min-h-[38px] w-full items-center justify-between gap-2 rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-left text-xs text-mist focus:border-gold/60 focus:outline-none"
       >
         <div className="flex flex-wrap gap-1.5">
           {selected.length === 0 ? (
-            <span className="text-zinc-500">Pilih genre...</span>
+            <span className="text-mist-faint">Pilih genre...</span>
           ) : (
             selected.map((g) => (
               <span
                 key={g}
-                className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300"
+                className="inline-flex items-center gap-1 rounded bg-gold/15 px-2 py-0.5 text-[11px] font-medium text-gold-soft"
               >
                 {g}
                 <span
@@ -77,20 +77,20 @@ export function GenreMultiSelect({
           )}
         </div>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${
+          className={`h-4 w-4 shrink-0 text-mist-dim transition-transform ${
             open ? 'rotate-180' : ''
           }`}
         />
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 z-50 mt-1.5 rounded-md border border-white/10 bg-[#1A1A1A] p-2.5 shadow-2xl">
-          <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="absolute left-0 right-0 z-50 mt-1.5 rounded-md border border-white/10 bg-[#161F30] p-2.5 shadow-2xl">
+          <div className="mb-2 flex items-center justify-between text-[11px] text-mist-dim">
             <span>Pilih hingga {maxGenres} genre</span>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-amber-400 hover:underline"
+              className="text-gold hover:underline"
             >
               Selesai
             </button>
@@ -105,12 +105,12 @@ export function GenreMultiSelect({
                   onClick={() => toggleGenre(g)}
                   className={`flex items-center justify-between rounded border px-2.5 py-1.5 text-left text-xs transition ${
                     active
-                      ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-                      : 'border-white/5 bg-[#121212] text-zinc-300 hover:bg-white/5'
+                      ? 'border-gold/50 bg-gold/15 text-gold-soft'
+                      : 'border-white/5 bg-[#0E1524] text-mist-dim hover:bg-white/5'
                   }`}
                 >
                   <span className="truncate">{g}</span>
-                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
+                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-gold" />}
                 </button>
               );
             })}

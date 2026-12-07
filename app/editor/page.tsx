@@ -175,11 +175,11 @@ export default function EditorPage() {
 
   if (!book || !currentPage) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#121212] p-6 text-zinc-200">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0E1524] p-6 text-mist">
         <p className="font-serif text-xl">Belum ada buku aktif untuk diedit.</p>
         <Link
           href="/"
-          className="mt-4 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950"
+          className="mt-4 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-ink"
         >
           Kembali ke Halaman Utama
         </Link>
@@ -571,24 +571,24 @@ export default function EditorPage() {
   const readTimeMin = Math.max(1, Math.ceil(pageWords / 200));
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#121212] text-zinc-100">
+    <div className="flex min-h-screen flex-col bg-[#0E1524] text-mist">
       {!zenMode && (
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#1A1A1A] px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#161F30] px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Beranda
             </Link>
             <div>
-              <h1 className="font-serif text-base font-semibold text-zinc-100 sm:text-lg">
+              <h1 className="font-serif text-base font-semibold text-mist sm:text-lg">
                 {book.title}
               </h1>
-              <p className="text-[11px] text-zinc-400">
+              <p className="text-[11px] text-mist-dim">
                 {book.category} · {pages.length} Halaman ·{' '}
-                <span className={book.published ? 'text-emerald-400' : 'text-amber-400'}>
+                <span className={book.published ? 'text-emerald-400' : 'text-gold'}>
                   {book.published ? 'Terbit di Komunitas' : 'Draf Pribadi'}
                 </span>
               </p>
@@ -599,7 +599,7 @@ export default function EditorPage() {
             <button
               type="button"
               onClick={() => setToolkitOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-400 hover:bg-amber-500/20"
+              className="inline-flex items-center gap-1.5 rounded-md border border-gold/30 bg-gold/10 px-3 py-1.5 text-xs font-medium text-gold hover:bg-gold/20"
             >
               <Wand2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Alat Penulis</span>
@@ -608,16 +608,16 @@ export default function EditorPage() {
             <button
               type="button"
               onClick={() => setCanvasOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-xs text-mist hover:bg-white/5"
             >
-              <Brush className="h-3.5 w-3.5 text-amber-500" />
+              <Brush className="h-3.5 w-3.5 text-gold" />
               <span className="hidden sm:inline">Kanvas Manga</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportMarkdown}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
               title="Ekspor ke Markdown (.md)"
             >
               <Download className="h-3.5 w-3.5" />
@@ -627,7 +627,7 @@ export default function EditorPage() {
             <button
               type="button"
               onClick={handleExportTxt}
-              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
+              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5 md:inline-flex"
               title="Ekspor ke Teks Polos (.txt)"
             >
               .TXT
@@ -636,7 +636,7 @@ export default function EditorPage() {
             <button
               type="button"
               onClick={handleExportHtml}
-              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5 md:inline-flex"
+              className="hidden items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5 md:inline-flex"
               title="Ekspor Buku Siap Cetak (.html)"
             >
               <FileCode2 className="h-3.5 w-3.5" />
@@ -650,17 +650,17 @@ export default function EditorPage() {
                   showToast('Izinkan popup browser untuk membuka pratinjau cetak buku.');
                 }
               }}
-              className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
               title="Cetak Buku Fisik / Simpan PDF (A5)"
             >
-              <Printer className="h-3.5 w-3.5 text-amber-500" />
+              <Printer className="h-3.5 w-3.5 text-gold" />
               <span className="hidden md:inline">Cetak Buku</span>
             </button>
 
             <button
               type="button"
               onClick={() => setZenMode(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 px-2.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
               title="Mode Fokus"
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -668,9 +668,9 @@ export default function EditorPage() {
 
             <Link
               href={`/reader?bookId=${encodeURIComponent(book.id)}`}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs font-medium text-mist hover:bg-white/5"
             >
-              <BookOpen className="h-3.5 w-3.5 text-amber-500" />
+              <BookOpen className="h-3.5 w-3.5 text-gold" />
               Baca 3D
             </Link>
 
@@ -681,7 +681,7 @@ export default function EditorPage() {
               className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
                 book.published
                   ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
-                  : 'bg-amber-500 text-zinc-950 hover:bg-amber-400'
+                  : 'bg-gold text-ink hover:bg-gold'
               }`}
             >
               {book.published ? (
@@ -701,7 +701,7 @@ export default function EditorPage() {
       )}
 
       {!zenMode && (
-        <div className="border-b border-white/5 bg-[#161616] px-4 sm:px-6">
+        <div className="border-b border-white/5 bg-[#161F30] px-4 sm:px-6">
           <div className="flex items-center gap-6 overflow-x-auto">
             {[
               { id: 'naskah', label: 'Naskah & Halaman', icon: PenTool },
@@ -718,8 +718,8 @@ export default function EditorPage() {
                   onClick={() => setActiveTab(t.id as EditorTab)}
                   className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3 text-xs font-medium transition ${
                     active
-                      ? 'border-amber-500 text-amber-400'
-                      : 'border-transparent text-zinc-400 hover:text-zinc-200'
+                      ? 'border-gold text-gold'
+                      : 'border-transparent text-mist-dim hover:text-mist'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -734,23 +734,23 @@ export default function EditorPage() {
       {activeTab === 'naskah' && (
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:flex-row">
           {!zenMode && (
-            <aside className="w-full shrink-0 rounded-lg border border-white/5 bg-[#1A1A1A] p-4 lg:w-72">
+            <aside className="w-full shrink-0 rounded-lg border border-white/5 bg-[#161F30] p-4 lg:w-72">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-mist-dim">
                   Daftar Halaman ({pages.length})
                 </h2>
                 <div className="flex gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleAddPage(false)}
-                    className="rounded border border-white/10 px-2 py-1 text-[11px] text-zinc-200 hover:bg-white/5"
+                    className="rounded border border-white/10 px-2 py-1 text-[11px] text-mist hover:bg-white/5"
                   >
                     + Hal
                   </button>
                   <button
                     type="button"
                     onClick={() => handleAddPage(true)}
-                    className="rounded bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-amber-400 hover:bg-amber-500/25"
+                    className="rounded bg-gold/15 px-2 py-1 text-[11px] font-medium text-gold hover:bg-gold/25"
                   >
                     + Bab
                   </button>
@@ -758,13 +758,13 @@ export default function EditorPage() {
               </div>
 
               <div className="relative mb-3">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-mist-faint" />
                 <input
                   type="text"
                   value={pageSearch}
                   onChange={(e) => setPageSearch(e.target.value)}
                   placeholder="Cari halaman..."
-                  className="w-full rounded-md border border-white/10 bg-[#121212] py-1.5 pl-8 pr-2.5 text-xs text-zinc-200 placeholder:text-zinc-600 focus:border-amber-500/50 focus:outline-none"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] py-1.5 pl-8 pr-2.5 text-xs text-mist placeholder:text-mist-faint focus:border-gold/50 focus:outline-none"
                 />
               </div>
 
@@ -778,17 +778,17 @@ export default function EditorPage() {
                       onClick={() => setActivePageIndex(idx)}
                       className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition ${
                         active
-                          ? 'border border-amber-500/40 bg-amber-500/10 text-amber-300'
-                          : 'border border-transparent bg-[#121212] text-zinc-300 hover:bg-white/5'
+                          ? 'border border-gold/40 bg-gold/10 text-gold-soft'
+                          : 'border border-transparent bg-[#0E1524] text-mist-dim hover:bg-white/5'
                       }`}
                     >
                       <div className="min-w-0">
-                        <span className="mr-1.5 text-[10px] font-semibold text-zinc-500">
+                        <span className="mr-1.5 text-[10px] font-semibold text-mist-faint">
                           {p.label}.
                         </span>
                         <span className="truncate">{p.title}</span>
                       </div>
-                      {p.locked && <Lock className="h-3 w-3 shrink-0 text-amber-500" />}
+                      {p.locked && <Lock className="h-3 w-3 shrink-0 text-gold" />}
                     </button>
                   );
                 })}
@@ -797,7 +797,7 @@ export default function EditorPage() {
           )}
 
           <section className="flex flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#1A1A1A] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/5 bg-[#161F30] px-4 py-3">
               <div className="flex flex-1 items-center gap-2">
                 <input
                   type="text"
@@ -808,7 +808,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="w-14 rounded border border-white/10 bg-[#121212] px-2 py-1 text-center text-xs text-amber-400"
+                  className="w-14 rounded border border-white/10 bg-[#0E1524] px-2 py-1 text-center text-xs text-gold"
                 />
                 <input
                   type="text"
@@ -819,7 +819,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="flex-1 rounded border border-white/10 bg-[#121212] px-3 py-1 text-sm font-medium text-zinc-100"
+                  className="flex-1 rounded border border-white/10 bg-[#0E1524] px-3 py-1 text-sm font-medium text-mist"
                   placeholder="Judul halaman atau bab..."
                 />
               </div>
@@ -836,7 +836,7 @@ export default function EditorPage() {
                     );
                     updateBook({ ...book, pages: nextPages });
                   }}
-                  className="mr-1 rounded border border-white/10 bg-[#121212] px-2 py-1 text-[11px] text-zinc-300"
+                  className="mr-1 rounded border border-white/10 bg-[#0E1524] px-2 py-1 text-[11px] text-mist-dim"
                   title="Status Revisi Halaman"
                 >
                   <option value="draft">Draf</option>
@@ -846,7 +846,7 @@ export default function EditorPage() {
                 <button
                   type="button"
                   onClick={() => handleMovePage(-1)}
-                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  className="rounded p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist"
                   title="Geser Naik"
                 >
                   <ArrowUp className="h-4 w-4" />
@@ -854,7 +854,7 @@ export default function EditorPage() {
                 <button
                   type="button"
                   onClick={() => handleMovePage(1)}
-                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  className="rounded p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist"
                   title="Geser Turun"
                 >
                   <ArrowDown className="h-4 w-4" />
@@ -862,7 +862,7 @@ export default function EditorPage() {
                 <button
                   type="button"
                   onClick={handleDuplicatePage}
-                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+                  className="rounded p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist"
                   title="Duplikat Halaman"
                 >
                   <Copy className="h-4 w-4" />
@@ -870,15 +870,15 @@ export default function EditorPage() {
                 <button
                   type="button"
                   onClick={handleToggleLock}
-                  className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-amber-400"
+                  className="rounded p-1.5 text-mist-dim hover:bg-white/5 hover:text-gold"
                   title={currentPage.locked ? 'Buka Kunci' : 'Kunci Halaman'}
                 >
-                  {currentPage.locked ? <Lock className="h-4 w-4 text-amber-400" /> : <Unlock className="h-4 w-4" />}
+                  {currentPage.locked ? <Lock className="h-4 w-4 text-gold" /> : <Unlock className="h-4 w-4" />}
                 </button>
                 <button
                   type="button"
                   onClick={handleDeletePage}
-                  className="rounded p-1.5 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-400"
+                  className="rounded p-1.5 text-mist-dim hover:bg-rose-500/10 hover:text-rose-400"
                   title="Hapus Halaman"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -887,7 +887,7 @@ export default function EditorPage() {
                   <button
                     type="button"
                     onClick={() => setZenMode(false)}
-                    className="ml-2 inline-flex items-center gap-1 rounded border border-white/15 px-2.5 py-1 text-xs text-zinc-200 hover:bg-white/5"
+                    className="ml-2 inline-flex items-center gap-1 rounded border border-white/15 px-2.5 py-1 text-xs text-mist hover:bg-white/5"
                   >
                     <Minimize2 className="h-3.5 w-3.5" />
                     Keluar Fokus
@@ -896,12 +896,12 @@ export default function EditorPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/5 bg-[#1A1A1A] px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/5 bg-[#161F30] px-3 py-2 text-xs">
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('undo')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Undo"
               >
                 <Undo2 className="h-3.5 w-3.5" />
@@ -910,7 +910,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('redo')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Redo"
               >
                 <Redo2 className="h-3.5 w-3.5" />
@@ -920,7 +920,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('bold')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Tebal (Bold)"
               >
                 <Bold className="h-3.5 w-3.5" />
@@ -929,7 +929,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('italic')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Miring (Italic)"
               >
                 <Italic className="h-3.5 w-3.5" />
@@ -938,7 +938,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('underline')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Garis Bawah"
               >
                 <Underline className="h-3.5 w-3.5" />
@@ -947,7 +947,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('formatBlock', 'blockquote')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Kutipan (Blockquote)"
               >
                 <Quote className="h-3.5 w-3.5" />
@@ -956,7 +956,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('insertUnorderedList')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Daftar Poin"
               >
                 <List className="h-3.5 w-3.5" />
@@ -965,7 +965,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('insertOrderedList')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Daftar Angka"
               >
                 <ListOrdered className="h-3.5 w-3.5" />
@@ -975,7 +975,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('justifyLeft')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Rata Kiri"
               >
                 <AlignLeft className="h-3.5 w-3.5" />
@@ -984,7 +984,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('justifyCenter')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Rata Tengah"
               >
                 <AlignCenter className="h-3.5 w-3.5" />
@@ -993,7 +993,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('justifyRight')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Rata Kanan"
               >
                 <AlignRight className="h-3.5 w-3.5" />
@@ -1002,7 +1002,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => execFormat('justifyFull')}
-                className="rounded p-1.5 text-zinc-300 hover:bg-white/10"
+                className="rounded p-1.5 text-mist-dim hover:bg-white/10"
                 title="Rata Kanan-Kiri (Justify)"
               >
                 <AlignJustify className="h-3.5 w-3.5" />
@@ -1013,14 +1013,14 @@ export default function EditorPage() {
                 onClick={() =>
                   insertHtmlAtCursor('<p style="text-align:center;">✦ &nbsp; ✦ &nbsp; ✦</p><p></p>')
                 }
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10"
                 title="Sisip Pemisah Adegan"
               >
-                <Sparkles className="h-3 w-3 text-amber-400" />
+                <Sparkles className="h-3 w-3 text-gold" />
                 Pemisah
               </button>
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10">
-                <ImagePlus className="h-3.5 w-3.5 text-amber-400" />
+              <label className="inline-flex cursor-pointer items-center gap-1 rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10">
+                <ImagePlus className="h-3.5 w-3.5 text-gold" />
                 Gambar
                 <input
                   type="file"
@@ -1032,16 +1032,16 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => setCanvasOpen(true)}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10"
               >
-                <Brush className="h-3.5 w-3.5 text-amber-400" />
+                <Brush className="h-3.5 w-3.5 text-gold" />
                 Sketsa
               </button>
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleChangeCase('upper')}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10"
                 title="Ubah Teks Terpilih ke HURUF BESAR"
               >
                 <CaseSensitive className="h-3.5 w-3.5" />
@@ -1051,7 +1051,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleChangeCase('title')}
-                className="rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                className="rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10"
                 title="Ubah ke Judul Kapital"
               >
                 Aa
@@ -1060,7 +1060,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleInsertTimestamp}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10"
                 title="Sisip Cap Tanggal & Waktu"
               >
                 <CalendarClock className="h-3.5 w-3.5" />
@@ -1069,7 +1069,7 @@ export default function EditorPage() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleInsertFootnote}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-zinc-300 hover:bg-white/10"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-mist-dim hover:bg-white/10"
                 title="Sisip Catatan Kaki (Footnote)"
               >
                 <Superscript className="h-3.5 w-3.5" />
@@ -1078,7 +1078,7 @@ export default function EditorPage() {
                 type="button"
                 onClick={() => setNoteOpen((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${
-                  noteOpen ? 'bg-amber-500/20 text-amber-300' : 'text-zinc-300 hover:bg-white/10'
+                  noteOpen ? 'bg-gold/20 text-gold-soft' : 'text-mist-dim hover:bg-white/10'
                 }`}
                 title="Catatan Pinggir Penulis (Author Note)"
               >
@@ -1090,8 +1090,8 @@ export default function EditorPage() {
                 onClick={() => updateSettings({ typewriterSound: !settings.typewriterSound })}
                 className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${
                   settings.typewriterSound
-                    ? 'bg-amber-500/20 text-amber-300'
-                    : 'text-zinc-400 hover:bg-white/10'
+                    ? 'bg-gold/20 text-gold-soft'
+                    : 'text-mist-dim hover:bg-white/10'
                 }`}
                 title="Efek Suara Mesin Tik"
               >
@@ -1102,8 +1102,8 @@ export default function EditorPage() {
                 onClick={() => setAutoPaginate((v) => !v)}
                 className={`ml-auto rounded border px-2 py-1 text-[11px] transition ${
                   autoPaginate
-                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                    : 'border-white/10 text-zinc-400 hover:bg-white/5'
+                    ? 'border-gold/40 bg-gold/15 text-gold-soft'
+                    : 'border-white/10 text-mist-dim hover:bg-white/5'
                 }`}
                 title="Otomatis buat & pindah ke halaman berikutnya jika melebihi 22 baris"
               >
@@ -1112,9 +1112,9 @@ export default function EditorPage() {
             </div>
 
             {overflowNotice && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/40 bg-gold/10 px-4 py-3 text-xs text-gold-soft">
                 <div className="flex items-center gap-2.5">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-gold" />
                   <span>
                     Teks melebihi batas <strong>{MAX_LINES_PER_PAGE} baris</strong> ({visualLines}{' '}
                     baris). Pilih apakah ingin dilanjutkan ke halaman berikutnya atau dipisah ke bab
@@ -1124,7 +1124,7 @@ export default function EditorPage() {
                 <button
                   type="button"
                   onClick={() => setSplitModalOpen(true)}
-                  className="rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+                  className="rounded-md bg-gold px-3 py-1.5 text-xs font-semibold text-ink hover:bg-gold"
                 >
                   Pilih Tujuan Lanjutan
                 </button>
@@ -1176,8 +1176,8 @@ export default function EditorPage() {
             </div>
 
             {noteOpen && (
-              <div className="mx-auto w-full max-w-3xl rounded-lg border border-amber-500/30 bg-[#1A1A1A] p-4">
-                <p className="mb-2 text-xs font-semibold text-amber-400">
+              <div className="mx-auto w-full max-w-3xl rounded-lg border border-gold/30 bg-[#161F30] p-4">
+                <p className="mb-2 text-xs font-semibold text-gold">
                   Catatan Pinggir Penulis (Rahasia — Tidak Tampil ke Pembaca)
                 </p>
                 <textarea
@@ -1190,7 +1190,7 @@ export default function EditorPage() {
                     updateBook({ ...book, pages: nextPages });
                   }}
                   placeholder="Tulis pengingat plot, riset, atau catatan kaki untuk halaman ini..."
-                  className="w-full rounded-md border border-white/10 bg-[#121212] p-2.5 text-xs text-zinc-200 focus:border-amber-500/50 focus:outline-none"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] p-2.5 text-xs text-mist focus:border-gold/50 focus:outline-none"
                 />
               </div>
             )}
@@ -1200,8 +1200,8 @@ export default function EditorPage() {
 
       {activeTab === 'kertas' && (
         <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
-            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+          <div className="rounded-lg border border-white/5 bg-[#161F30] p-5">
+            <h2 className="font-serif text-lg font-semibold text-mist">
               Latar Belakang Kertas
             </h2>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -1212,7 +1212,7 @@ export default function EditorPage() {
                   onClick={() => updateBook({ ...book, paperBg: opt.id })}
                   className={`rounded-md border p-3 text-left text-xs transition ${
                     book.paperBg === opt.id
-                      ? 'border-amber-500 ring-1 ring-amber-500/40'
+                      ? 'border-gold ring-1 ring-gold/40'
                       : 'border-white/10 hover:border-white/25'
                   }`}
                   style={{ backgroundColor: opt.bg, color: opt.text }}
@@ -1223,8 +1223,8 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
-            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+          <div className="rounded-lg border border-white/5 bg-[#161F30] p-5">
+            <h2 className="font-serif text-lg font-semibold text-mist">
               Garis &amp; Pola Kertas
             </h2>
             <div className="mt-3 flex flex-wrap gap-2.5">
@@ -1235,8 +1235,8 @@ export default function EditorPage() {
                   onClick={() => updateBook({ ...book, paperLines: opt.id })}
                   className={`rounded-md border px-3.5 py-2 text-xs font-medium transition ${
                     book.paperLines === opt.id
-                      ? 'border-amber-500 bg-amber-500/15 text-amber-400'
-                      : 'border-white/10 bg-[#121212] text-zinc-300 hover:bg-white/5'
+                      ? 'border-gold bg-gold/15 text-gold'
+                      : 'border-white/10 bg-[#0E1524] text-mist-dim hover:bg-white/5'
                   }`}
                 >
                   {opt.label}
@@ -1245,17 +1245,17 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
-            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+          <div className="space-y-4 rounded-lg border border-white/5 bg-[#161F30] p-5">
+            <h2 className="font-serif text-lg font-semibold text-mist">
               Tipografi Buku (13 Pilihan Font)
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Jenis Huruf (Font)</label>
+                <label className="mb-1 block text-xs text-mist-dim">Jenis Huruf (Font)</label>
                 <select
                   value={book.fontFamily || 'Playfair Display'}
                   onChange={(e) => updateBook({ ...book, fontFamily: e.target.value })}
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-xs text-mist"
                 >
                   {FONT_OPTIONS.map((f) => (
                     <option key={f.id} value={f.id}>
@@ -1265,7 +1265,7 @@ export default function EditorPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">
+                <label className="mb-1 block text-xs text-mist-dim">
                   Ukuran Huruf ({book.fontSize || 17}px)
                 </label>
                 <div className="flex items-center gap-2">
@@ -1274,7 +1274,7 @@ export default function EditorPage() {
                     onClick={() =>
                       updateBook({ ...book, fontSize: Math.max(12, (book.fontSize || 17) - 1) })
                     }
-                    className="rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs hover:bg-white/5"
+                    className="rounded border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs hover:bg-white/5"
                   >
                     A-
                   </button>
@@ -1283,14 +1283,14 @@ export default function EditorPage() {
                     onClick={() =>
                       updateBook({ ...book, fontSize: Math.min(32, (book.fontSize || 17) + 1) })
                     }
-                    className="rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs hover:bg-white/5"
+                    className="rounded border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs hover:bg-white/5"
                   >
                     A+
                   </button>
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">
+                <label className="mb-1 block text-xs text-mist-dim">
                   Spasi Baris ({book.lineHeight || 1.75})
                 </label>
                 <div className="flex items-center gap-2">
@@ -1301,8 +1301,8 @@ export default function EditorPage() {
                       onClick={() => updateBook({ ...book, lineHeight: lh })}
                       className={`rounded border px-3 py-1.5 text-xs ${
                         (book.lineHeight || 1.75) === lh
-                          ? 'border-amber-500 bg-amber-500/15 text-amber-400'
-                          : 'border-white/10 bg-[#121212] text-zinc-300'
+                          ? 'border-gold bg-gold/15 text-gold'
+                          : 'border-white/10 bg-[#0E1524] text-mist-dim'
                       }`}
                     >
                       {lh}x
@@ -1311,13 +1311,13 @@ export default function EditorPage() {
                 </div>
               </div>
               <div className="flex items-end">
-                <label className="flex w-full cursor-pointer items-center justify-between rounded border border-white/10 bg-[#121212] px-3 py-2 text-xs text-zinc-200">
+                <label className="flex w-full cursor-pointer items-center justify-between rounded border border-white/10 bg-[#0E1524] px-3 py-2 text-xs text-mist">
                   <span>Huruf Awal Besar (Drop Cap)</span>
                   <input
                     type="checkbox"
                     checked={Boolean(book.dropCap)}
                     onChange={(e) => updateBook({ ...book, dropCap: e.target.checked })}
-                    className="h-4 w-4 accent-amber-500"
+                    className="h-4 w-4 accent-gold"
                   />
                 </label>
               </div>
@@ -1328,35 +1328,35 @@ export default function EditorPage() {
 
       {activeTab === 'sampul' && (
         <div className="mx-auto w-full max-w-3xl space-y-6 p-6">
-          <div className="space-y-4 rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
-            <h2 className="font-serif text-lg font-semibold text-zinc-100">
+          <div className="space-y-4 rounded-lg border border-white/5 bg-[#161F30] p-5">
+            <h2 className="font-serif text-lg font-semibold text-mist">
               Informasi, Kontributor &amp; Sampul Buku
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Judul Buku</label>
+                <label className="mb-1 block text-xs text-mist-dim">Judul Buku</label>
                 <input
                   type="text"
                   value={book.title}
                   onChange={(e) => updateBook({ ...book, title: e.target.value })}
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-sm text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Nama Penulis</label>
+                <label className="mb-1 block text-xs text-mist-dim">Nama Penulis</label>
                 <input
                   type="text"
                   value={book.author}
                   onChange={(e) => updateBook({ ...book, author: e.target.value })}
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-sm text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Format</label>
+                <label className="mb-1 block text-xs text-mist-dim">Format</label>
                 <select
                   value={book.category}
                   onChange={(e) => updateBook({ ...book, category: e.target.value as BookCategory })}
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-sm text-mist"
                 >
                   <option value="Novel">Novel</option>
                   <option value="Light Novel">Light Novel</option>
@@ -1365,11 +1365,11 @@ export default function EditorPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Status Seri</label>
+                <label className="mb-1 block text-xs text-mist-dim">Status Seri</label>
                 <select
                   value={book.status}
                   onChange={(e) => updateBook({ ...book, status: e.target.value as BookStatus })}
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-sm text-mist"
                 >
                   <option value="On-Going">On-Going</option>
                   <option value="Tamat">Tamat</option>
@@ -1379,7 +1379,7 @@ export default function EditorPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-400">
+              <label className="mb-1 block text-xs text-mist-dim">
                 Genre (Bisa Pilih Lebih dari Satu)
               </label>
               <GenreMultiSelect
@@ -1389,58 +1389,58 @@ export default function EditorPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-zinc-400">Sinopsis</label>
+              <label className="mb-1 block text-xs text-mist-dim">Sinopsis</label>
               <textarea
                 rows={3}
                 value={book.synopsis}
                 onChange={(e) => updateBook({ ...book, synopsis: e.target.value })}
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-2 text-sm text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-2 text-sm text-mist"
               />
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Penerbit</label>
+                <label className="mb-1 block text-xs text-mist-dim">Penerbit</label>
                 <input
                   type="text"
                   value={book.publisher || ''}
                   onChange={(e) => updateBook({ ...book, publisher: e.target.value })}
                   placeholder="Penerbit Xianlywrts"
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">ISBN (Opsional)</label>
+                <label className="mb-1 block text-xs text-mist-dim">ISBN (Opsional)</label>
                 <input
                   type="text"
                   value={book.isbn || ''}
                   onChange={(e) => updateBook({ ...book, isbn: e.target.value })}
                   placeholder="978-602-xxxxx-x-x"
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Tahun Terbit</label>
+                <label className="mb-1 block text-xs text-mist-dim">Tahun Terbit</label>
                 <input
                   type="text"
                   value={book.printYear || ''}
                   onChange={(e) => updateBook({ ...book, printYear: e.target.value })}
                   placeholder="2026"
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Cetakan / Edisi</label>
+                <label className="mb-1 block text-xs text-mist-dim">Cetakan / Edisi</label>
                 <input
                   type="text"
                   value={book.edition || ''}
                   onChange={(e) => updateBook({ ...book, edition: e.target.value })}
                   placeholder="Cetakan Pertama"
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Ilustrator</label>
+                <label className="mb-1 block text-xs text-mist-dim">Ilustrator</label>
                 <input
                   type="text"
                   value={book.contributors?.illustrator || ''}
@@ -1451,11 +1451,11 @@ export default function EditorPage() {
                     })
                   }
                   placeholder="Opsional..."
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-zinc-400">Editor</label>
+                <label className="mb-1 block text-xs text-mist-dim">Editor</label>
                 <input
                   type="text"
                   value={book.contributors?.editor || ''}
@@ -1466,13 +1466,13 @@ export default function EditorPage() {
                     })
                   }
                   placeholder="Opsional..."
-                  className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs text-zinc-400">
+              <label className="mb-1.5 block text-xs text-mist-dim">
                 Warna Gradien Sampul atau Unggah Gambar
               </label>
               <div className="flex flex-wrap items-center gap-2.5">
@@ -1490,14 +1490,14 @@ export default function EditorPage() {
                     }
                     className={`h-9 w-12 rounded-md border ${
                       book.coverGradient === g.css && !book.coverImage
-                        ? 'border-amber-400 ring-2 ring-amber-500/40'
+                        ? 'border-gold ring-2 ring-gold/40'
                         : 'border-white/15'
                     }`}
                     style={{ background: g.css }}
                     title={g.label}
                   />
                 ))}
-                <label className="cursor-pointer rounded-md border border-white/15 bg-[#121212] px-3 py-2 text-xs text-zinc-300 hover:bg-white/5">
+                <label className="cursor-pointer rounded-md border border-white/15 bg-[#0E1524] px-3 py-2 text-xs text-mist-dim hover:bg-white/5">
                   Unggah Cover
                   <input type="file" accept="image/*" onChange={handleCoverUpload} className="hidden" />
                 </label>
@@ -1520,10 +1520,10 @@ export default function EditorPage() {
 
       {activeTab === 'dunia' && (
         <div className="mx-auto grid w-full max-w-4xl gap-6 p-6 md:grid-cols-2">
-          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
-            <div className="mb-3 flex items-center gap-2 text-amber-500">
+          <div className="rounded-lg border border-white/5 bg-[#161F30] p-5">
+            <div className="mb-3 flex items-center gap-2 text-gold">
               <Users className="h-4 w-4" />
-              <h2 className="font-serif text-lg font-semibold text-zinc-100">
+              <h2 className="font-serif text-lg font-semibold text-mist">
                 Karakter &amp; Tokoh
               </h2>
             </div>
@@ -1534,21 +1534,21 @@ export default function EditorPage() {
                 value={newCharName}
                 onChange={(e) => setNewCharName(e.target.value)}
                 placeholder="Nama tokoh..."
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newCharRole}
                 onChange={(e) => setNewCharRole(e.target.value)}
                 placeholder="Peran (Protagonis, Antagonis...)"
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newCharDesc}
                 onChange={(e) => setNewCharDesc(e.target.value)}
                 placeholder="Deskripsi singkat..."
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
               />
               <button
                 type="button"
@@ -1569,7 +1569,7 @@ export default function EditorPage() {
                   setNewCharRole('');
                   setNewCharDesc('');
                 }}
-                className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+                className="inline-flex items-center gap-1 rounded-md bg-gold px-3 py-1.5 text-xs font-semibold text-ink"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tambah Tokoh
@@ -1580,13 +1580,13 @@ export default function EditorPage() {
               {(book.characters || []).map((ch) => (
                 <div
                   key={ch.id}
-                  className="flex items-start justify-between rounded-md border border-white/5 bg-[#121212] p-2.5 text-xs"
+                  className="flex items-start justify-between rounded-md border border-white/5 bg-[#0E1524] p-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-zinc-100">
-                      {ch.name} <span className="text-amber-500">· {ch.role}</span>
+                    <p className="font-semibold text-mist">
+                      {ch.name} <span className="text-gold">· {ch.role}</span>
                     </p>
-                    {ch.description && <p className="mt-0.5 text-zinc-400">{ch.description}</p>}
+                    {ch.description && <p className="mt-0.5 text-mist-dim">{ch.description}</p>}
                   </div>
                   <button
                     type="button"
@@ -1596,7 +1596,7 @@ export default function EditorPage() {
                         characters: (book.characters || []).filter((x) => x.id !== ch.id),
                       })
                     }
-                    className="text-zinc-500 hover:text-rose-400"
+                    className="text-mist-faint hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -1605,10 +1605,10 @@ export default function EditorPage() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-white/5 bg-[#1A1A1A] p-5">
-            <div className="mb-3 flex items-center gap-2 text-amber-500">
+          <div className="rounded-lg border border-white/5 bg-[#161F30] p-5">
+            <div className="mb-3 flex items-center gap-2 text-gold">
               <MapPin className="h-4 w-4" />
-              <h2 className="font-serif text-lg font-semibold text-zinc-100">
+              <h2 className="font-serif text-lg font-semibold text-mist">
                 Lokasi &amp; Dunia Cerita
               </h2>
             </div>
@@ -1619,21 +1619,21 @@ export default function EditorPage() {
                 value={newLocName}
                 onChange={(e) => setNewLocName(e.target.value)}
                 placeholder="Nama lokasi..."
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newLocType}
                 onChange={(e) => setNewLocType(e.target.value)}
                 placeholder="Jenis (Kota, Hutan, Akademi...)"
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={newLocDesc}
                 onChange={(e) => setNewLocDesc(e.target.value)}
                 placeholder="Suasana & catatan dunia..."
-                className="w-full rounded-md border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded-md border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
               />
               <button
                 type="button"
@@ -1654,7 +1654,7 @@ export default function EditorPage() {
                   setNewLocType('');
                   setNewLocDesc('');
                 }}
-                className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+                className="inline-flex items-center gap-1 rounded-md bg-gold px-3 py-1.5 text-xs font-semibold text-ink"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Tambah Lokasi
@@ -1665,13 +1665,13 @@ export default function EditorPage() {
               {(book.locations || []).map((loc) => (
                 <div
                   key={loc.id}
-                  className="flex items-start justify-between rounded-md border border-white/5 bg-[#121212] p-2.5 text-xs"
+                  className="flex items-start justify-between rounded-md border border-white/5 bg-[#0E1524] p-2.5 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-zinc-100">
-                      {loc.name} <span className="text-amber-500">· {loc.type}</span>
+                    <p className="font-semibold text-mist">
+                      {loc.name} <span className="text-gold">· {loc.type}</span>
                     </p>
-                    {loc.description && <p className="mt-0.5 text-zinc-400">{loc.description}</p>}
+                    {loc.description && <p className="mt-0.5 text-mist-dim">{loc.description}</p>}
                   </div>
                   <button
                     type="button"
@@ -1681,7 +1681,7 @@ export default function EditorPage() {
                         locations: (book.locations || []).filter((x) => x.id !== loc.id),
                       })
                     }
-                    className="text-zinc-500 hover:text-rose-400"
+                    className="text-mist-faint hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -1694,11 +1694,11 @@ export default function EditorPage() {
 
       {splitModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-lg border border-white/10 bg-[#1A1A1A] p-6 shadow-2xl">
-            <h3 className="font-serif text-xl font-semibold text-zinc-100">
+          <div className="w-full max-w-md rounded-lg border border-white/10 bg-[#161F30] p-6 shadow-2xl">
+            <h3 className="font-serif text-xl font-semibold text-mist">
               Pindahkan Teks yang Melebihi Batas
             </h3>
-            <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+            <p className="mt-2 text-xs leading-relaxed text-mist-dim">
               Naskah pada halaman ini melebihi kapasitas {MAX_LINES_PER_PAGE} baris kertas buku.
               Tentukan ke mana sisa teks akan ditempatkan:
             </p>
@@ -1707,14 +1707,14 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => handleApplySplit('next-page')}
-                className="flex w-full items-start gap-3 rounded-md border border-white/10 bg-[#121212] p-3 text-left hover:border-amber-500/50"
+                className="flex w-full items-start gap-3 rounded-md border border-white/10 bg-[#0E1524] p-3 text-left hover:border-gold/50"
               >
-                <FilePlus2 className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <FilePlus2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                 <div>
-                  <p className="text-xs font-semibold text-zinc-100">
+                  <p className="text-xs font-semibold text-mist">
                     Lanjutkan di Halaman Berikutnya
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-400">
+                  <p className="mt-0.5 text-[11px] text-mist-dim">
                     Cocok jika adegan masih berada dalam bab yang sama.
                   </p>
                 </div>
@@ -1723,14 +1723,14 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => handleApplySplit('new-chapter')}
-                className="flex w-full items-start gap-3 rounded-md border border-white/10 bg-[#121212] p-3 text-left hover:border-amber-500/50"
+                className="flex w-full items-start gap-3 rounded-md border border-white/10 bg-[#0E1524] p-3 text-left hover:border-gold/50"
               >
-                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
                 <div>
-                  <p className="text-xs font-semibold text-zinc-100">
+                  <p className="text-xs font-semibold text-mist">
                     Buat sebagai Bab Baru
                   </p>
-                  <p className="mt-0.5 text-[11px] text-zinc-400">
+                  <p className="mt-0.5 text-[11px] text-mist-dim">
                     Cocok jika teks hasil tempel memuat awal bab baru.
                   </p>
                 </div>
@@ -1741,7 +1741,7 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => setSplitModalOpen(false)}
-                className="rounded-md border border-white/15 px-3.5 py-1.5 text-xs text-zinc-300 hover:bg-white/5"
+                className="rounded-md border border-white/15 px-3.5 py-1.5 text-xs text-mist-dim hover:bg-white/5"
               >
                 Batal
               </button>

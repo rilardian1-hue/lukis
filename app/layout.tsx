@@ -31,7 +31,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${playfair.variable} ${jakarta.variable} dark`}>
-      <body className="min-h-screen bg-[#121212] font-sans text-zinc-100 antialiased selection:bg-amber-500/20 selection:text-amber-400">
+      <body className="min-h-screen bg-[#0E1524] font-sans text-mist antialiased selection:bg-gold/20 selection:text-gold">
         <KertasLokaProvider>
           {children}
           <GlobalModals />

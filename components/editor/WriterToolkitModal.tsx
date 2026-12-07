@@ -63,37 +63,37 @@ export function WriterToolkitModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-white/10 bg-[#1A1A1A] p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-lg border border-white/10 bg-[#161F30] p-6 shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <div className="flex items-center gap-2 text-amber-500">
+          <div className="flex items-center gap-2 text-gold">
             <Wand2 className="h-5 w-5" />
-            <h2 className="font-serif text-xl font-semibold text-zinc-100">
+            <h2 className="font-serif text-xl font-semibold text-mist">
               Alat Bantu Penulis Xianlywrts
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+            className="rounded p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <div className="rounded-md border border-white/10 bg-[#121212] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
+          <div className="rounded-md border border-white/10 bg-[#0E1524] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-gold">
               <Clock className="h-4 w-4" />
               Timer Fokus Menulis (Pomodoro / Sprint)
             </div>
-            <p className="mt-3 font-mono text-3xl font-bold text-zinc-100">
+            <p className="mt-3 font-mono text-3xl font-bold text-mist">
               {mins}:{secs}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setTimerRunning((v) => !v)}
-                className="rounded bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+                className="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-ink"
               >
                 {timerRunning ? 'Jeda' : 'Mulai'}
               </button>
@@ -103,7 +103,7 @@ export function WriterToolkitModal({
                   setTimerRunning(false);
                   setSecondsLeft(25 * 60);
                 }}
-                className="rounded border border-white/15 px-2.5 py-1.5 text-xs text-zinc-300"
+                className="rounded border border-white/15 px-2.5 py-1.5 text-xs text-mist-dim"
               >
                 25m Pomodoro
               </button>
@@ -113,15 +113,15 @@ export function WriterToolkitModal({
                   setTimerRunning(false);
                   setSecondsLeft(5 * 60);
                 }}
-                className="rounded border border-white/15 px-2.5 py-1.5 text-xs text-zinc-300"
+                className="rounded border border-white/15 px-2.5 py-1.5 text-xs text-mist-dim"
               >
                 5m Sprint
               </button>
             </div>
           </div>
 
-          <div className="rounded-md border border-white/10 bg-[#121212] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
+          <div className="rounded-md border border-white/10 bg-[#0E1524] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-gold">
               <Search className="h-4 w-4" />
               Cari &amp; Ganti Kata (Find &amp; Replace)
             </div>
@@ -131,20 +131,20 @@ export function WriterToolkitModal({
                 value={findText}
                 onChange={(e) => setFindText(e.target.value)}
                 placeholder="Cari kata di halaman aktif..."
-                className="w-full rounded border border-white/10 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded border border-white/10 bg-[#161F30] px-2.5 py-1.5 text-xs text-mist"
               />
               <input
                 type="text"
                 value={replaceText}
                 onChange={(e) => setReplaceText(e.target.value)}
                 placeholder="Ganti dengan..."
-                className="w-full rounded border border-white/10 bg-[#1A1A1A] px-2.5 py-1.5 text-xs text-zinc-100"
+                className="w-full rounded border border-white/10 bg-[#161F30] px-2.5 py-1.5 text-xs text-mist"
               />
               <div className="flex items-center justify-between">
                 <button
                   type="button"
                   onClick={handleReplace}
-                  className="rounded bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950"
+                  className="rounded bg-gold px-3 py-1.5 text-xs font-semibold text-ink"
                 >
                   Ganti Semua
                 </button>
@@ -153,9 +153,9 @@ export function WriterToolkitModal({
             </div>
           </div>
 
-          <div className="rounded-md border border-white/10 bg-[#121212] p-4">
+          <div className="rounded-md border border-white/10 bg-[#0E1524] p-4">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold">
                 <Sparkles className="h-4 w-4" />
                 Generator Nama, Judul &amp; Plot
               </span>
@@ -166,27 +166,27 @@ export function WriterToolkitModal({
                   setGeneratedTitle(RANDOM_TITLES[Math.floor(Math.random() * RANDOM_TITLES.length)]);
                   setGeneratedPlot(PLOT_IDEAS[Math.floor(Math.random() * PLOT_IDEAS.length)]);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-amber-400"
+                className="inline-flex items-center gap-1 text-[11px] text-mist-dim hover:text-gold"
               >
                 <RefreshCw className="h-3 w-3" />
                 Acak
               </button>
             </div>
-            <div className="mt-3 space-y-2 text-xs text-zinc-300">
+            <div className="mt-3 space-y-2 text-xs text-mist-dim">
               <p>
-                <strong className="text-zinc-100">Tokoh:</strong> {generatedName}
+                <strong className="text-mist">Tokoh:</strong> {generatedName}
               </p>
               <p>
-                <strong className="text-zinc-100">Judul:</strong> {generatedTitle}
+                <strong className="text-mist">Judul:</strong> {generatedTitle}
               </p>
               <p>
-                <strong className="text-zinc-100">Konflik:</strong> {generatedPlot}
+                <strong className="text-mist">Konflik:</strong> {generatedPlot}
               </p>
             </div>
           </div>
 
-          <div className="rounded-md border border-white/10 bg-[#121212] p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold text-amber-400">
+          <div className="rounded-md border border-white/10 bg-[#0E1524] p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold text-gold">
               <BookMarked className="h-4 w-4" />
               Template Adegan Cepat
             </div>
@@ -199,7 +199,7 @@ export function WriterToolkitModal({
                     onInsertTemplate(tpl.html);
                     onClose();
                   }}
-                  className="rounded border border-white/10 bg-[#1A1A1A] px-2.5 py-2 text-left text-xs text-zinc-200 hover:border-amber-500/40"
+                  className="rounded border border-white/10 bg-[#161F30] px-2.5 py-2 text-left text-xs text-mist hover:border-gold/40"
                 >
                   + {tpl.name}
                 </button>
@@ -208,15 +208,15 @@ export function WriterToolkitModal({
           </div>
         </div>
 
-        <div className="mt-5 rounded-md border border-white/10 bg-[#121212] p-4">
-          <p className="mb-2 text-xs font-semibold text-amber-400">
+        <div className="mt-5 rounded-md border border-white/10 bg-[#0E1524] p-4">
+          <p className="mb-2 text-xs font-semibold text-gold">
             Kamus Sinonim Sastra Indonesia
           </p>
           <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3">
             {SYNONYM_DICT.map((item) => (
-              <div key={item.word} className="rounded border border-white/5 bg-[#1A1A1A] p-2 text-xs">
-                <p className="font-semibold text-zinc-100">{item.word}</p>
-                <p className="mt-0.5 text-[11px] text-zinc-400">{item.alts.join(', ')}</p>
+              <div key={item.word} className="rounded border border-white/5 bg-[#161F30] p-2 text-xs">
+                <p className="font-semibold text-mist">{item.word}</p>
+                <p className="mt-0.5 text-[11px] text-mist-dim">{item.alts.join(', ')}</p>
               </div>
             ))}
           </div>

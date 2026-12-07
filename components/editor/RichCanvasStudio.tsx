@@ -265,15 +265,15 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-4xl rounded-lg border border-white/10 bg-[#1A1A1A] p-5 shadow-2xl">
+      <div className="w-full max-w-4xl rounded-lg border border-white/10 bg-[#161F30] p-5 shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <h2 className="font-serif text-lg font-semibold text-zinc-100">
+          <h2 className="font-serif text-lg font-semibold text-mist">
             Kanvas Ilustrasi &amp; Panel Manga
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-zinc-400 hover:bg-white/5 hover:text-zinc-100"
+            className="rounded p-1.5 text-mist-dim hover:bg-white/5 hover:text-mist"
           >
             <X className="h-4 w-4" />
           </button>
@@ -296,8 +296,8 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
                 onClick={() => setTool(t.id as DrawTool)}
                 className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 ${
                   tool === t.id
-                    ? 'border-amber-500 bg-amber-500/20 text-amber-300'
-                    : 'border-white/10 bg-[#121212] text-zinc-300'
+                    ? 'border-gold bg-gold/20 text-gold-soft'
+                    : 'border-white/10 bg-[#0E1524] text-mist-dim'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -313,7 +313,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
                 type="button"
                 onClick={() => setColor(swatch)}
                 className={`h-6 w-6 rounded border ${
-                  color === swatch ? 'border-amber-400 ring-1 ring-amber-400' : 'border-white/20'
+                  color === swatch ? 'border-gold ring-1 ring-gold' : 'border-white/20'
                 }`}
                 style={{ backgroundColor: swatch }}
                 title={`Tinta ${swatch}`}
@@ -325,7 +325,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             type="color"
             value={color}
             onChange={(e) => setColor(e.target.value)}
-            className="h-8 w-9 cursor-pointer rounded border border-white/10 bg-[#121212]"
+            className="h-8 w-9 cursor-pointer rounded border border-white/10 bg-[#0E1524]"
             title="Pilih Warna"
           />
 
@@ -335,14 +335,14 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             max={20}
             value={brushSize}
             onChange={(e) => setBrushSize(Number(e.target.value))}
-            className="w-24 accent-amber-500"
+            className="w-24 accent-gold"
             title="Ketebalan Garis"
           />
 
           <button
             type="button"
             onClick={handleFillBg}
-            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0E1524] px-2.5 py-1.5 text-mist-dim hover:bg-white/5"
           >
             <PaintBucket className="h-3.5 w-3.5" />
             Isi
@@ -353,8 +353,8 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             onClick={() => setShowGrid((v) => !v)}
             className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 ${
               showGrid
-                ? 'border-amber-500 bg-amber-500/20 text-amber-300'
-                : 'border-white/10 bg-[#121212] text-zinc-300'
+                ? 'border-gold bg-gold/20 text-gold-soft'
+                : 'border-white/10 bg-[#0E1524] text-mist-dim'
             }`}
           >
             <Grid3x3 className="h-3.5 w-3.5" />
@@ -364,7 +364,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleStampBubble}
-            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0E1524] px-2.5 py-1.5 text-mist-dim hover:bg-white/5"
             title="Stempel Balon Dialog Manga"
           >
             <MessageCircle className="h-3.5 w-3.5" />
@@ -374,7 +374,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleFlipHorizontal}
-            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0E1524] px-2.5 py-1.5 text-mist-dim hover:bg-white/5"
             title="Balik Cermin Horizontal"
           >
             <FlipHorizontal className="h-3.5 w-3.5" />
@@ -384,7 +384,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleMonochrome}
-            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0E1524] px-2.5 py-1.5 text-mist-dim hover:bg-white/5"
             title="Filter Hitam-Putih Manga"
           >
             <Contrast className="h-3.5 w-3.5" />
@@ -394,7 +394,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleUndo}
-            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#121212] px-2.5 py-1.5 text-zinc-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded border border-white/10 bg-[#0E1524] px-2.5 py-1.5 text-mist-dim hover:bg-white/5"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Undo
@@ -416,12 +416,12 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
             placeholder="Sisipkan teks / dialog ke kanvas..."
-            className="flex-1 rounded border border-white/10 bg-[#121212] px-3 py-1.5 text-xs text-zinc-100"
+            className="flex-1 rounded border border-white/10 bg-[#0E1524] px-3 py-1.5 text-xs text-mist"
           />
           <button
             type="button"
             onClick={handleAddText}
-            className="inline-flex items-center gap-1 rounded border border-white/15 px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded border border-white/15 px-3 py-1.5 text-xs text-mist hover:bg-white/5"
           >
             <Type className="h-3.5 w-3.5" />
             Sisip Teks
@@ -442,7 +442,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           {showGrid && (
             <div className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3">
               {Array.from({ length: 9 }).map((_, idx) => (
-                <div key={idx} className="border border-amber-500/35" />
+                <div key={idx} className="border border-gold/35" />
               ))}
             </div>
           )}
@@ -452,7 +452,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3.5 py-2 text-xs text-zinc-200 hover:bg-white/5"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3.5 py-2 text-xs text-mist hover:bg-white/5"
           >
             <Download className="h-3.5 w-3.5" />
             Unduh PNG
@@ -460,7 +460,7 @@ export function RichCanvasStudio({ onClose, onInsertImage }: RichCanvasStudioPro
           <button
             type="button"
             onClick={handleInsert}
-            className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+            className="inline-flex items-center gap-1.5 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-ink hover:bg-gold"
           >
             <ImagePlus className="h-3.5 w-3.5" />
             Sisipkan ke Halaman
