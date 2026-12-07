@@ -126,67 +126,58 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
 
         <main className='mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8'>
           {heroBook && (
-            <section className='animate-fade-in-up relative mb-8 mt-6 rounded-2xl'>
-              <div className='absolute inset-0 overflow-hidden rounded-2xl border border-ink-line'>
-                <div
-                  className='absolute inset-0'
-                  style={{
-                    background:
-                      heroBook.coverGradient ||
-                      heroBook.coverColor ||
-                      'rgb(var(--surface-2))',
-                  }}
-                />
-                <video
-                  className='absolute inset-0 h-full w-full object-cover'
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload='auto'
-                  aria-hidden='true'
-                >
-                  <source src='/video_cb85a72d23b7.mp4' type='video/mp4' />
-                </video>
-                <div className='absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/60 to-transparent' />
-              </div>
-              <div className='pointer-events-none absolute bottom-0 right-0 hidden h-[116%] w-[52%] sm:block'>
-                <img
-                  src={heroBook.coverImage || '/hero-character.png'}
-                  alt={heroBook.title}
-                  className='h-full w-full object-contain object-right-bottom drop-shadow-2xl'
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display = 'none';
-                  }}
-                />
-              </div>
-              <div className='relative flex flex-col gap-4 p-6 sm:p-10 lg:max-w-xl'>
-                <span className='inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-medium text-gold'>
-                  <Sparkles className='h-3.5 w-3.5' /> Karya Unggulan
+            <section className='animate-fade-in-up mb-10 grid items-center gap-8 border-b border-ink-line pb-10 md:grid-cols-[1.1fr_0.9fr]'>
+              <div>
+                <span className='text-[11px] font-medium uppercase tracking-[0.2em] text-gold'>
+                  Karya Unggulan
                 </span>
-                <h1 className='font-serif text-3xl font-bold leading-tight text-mist sm:text-4xl'>
+                <h1 className='mt-3 font-serif text-4xl font-bold leading-[1.1] text-mist sm:text-5xl'>
                   {heroBook.title}
                 </h1>
-                <p className='text-sm text-mist-dim'>
+                <p className='mt-3 text-sm text-mist-dim'>
                   oleh {heroBook.author} · {heroBook.category} · {heroBook.genre}
                 </p>
-                <p className='line-clamp-2 max-w-xl text-sm leading-relaxed text-mist-faint'>
+                <p className='mt-4 max-w-xl text-sm leading-relaxed text-mist-dim'>
                   {heroBook.synopsis}
                 </p>
-                <div className='mt-1 flex flex-wrap items-center gap-3'>
+                <div className='mt-6 flex flex-wrap items-center gap-3'>
                   <Link
                     href={`/reader?bookId=${encodeURIComponent(heroBook.id)}`}
-                    className='inline-flex items-center gap-2 rounded-lg bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gold-soft'
+                    className='inline-flex items-center gap-2 rounded-[3px] bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-gold-soft'
                   >
                     Baca Sekarang <ChevronRight className='h-4 w-4' />
                   </Link>
                   <button
                     type='button'
                     onClick={() => openCreateModal('Novel')}
-                    className='inline-flex items-center gap-2 rounded-lg border border-black/15 px-5 py-2.5 text-sm font-medium text-mist transition hover:bg-black/5'
+                    className='inline-flex items-center gap-2 rounded-[3px] border border-ink-line px-5 py-2.5 text-sm font-medium text-mist transition hover:border-gold/50'
                   >
                     <Plus className='h-4 w-4' /> Buat Cerita Baru
                   </button>
+                </div>
+              </div>
+              <div className='flex justify-center md:justify-end'>
+                <div className='aspect-[2/3] w-48 overflow-hidden rounded-[3px] sm:w-60'>
+                  {heroBook.coverImage ? (
+                    <img
+                      src={heroBook.coverImage}
+                      alt={heroBook.title}
+                      className='h-full w-full object-cover'
+                    />
+                  ) : (
+                    <div
+                      className='flex h-full w-full flex-col justify-between p-4'
+                      style={{ backgroundColor: heroBook.coverColor || 'rgb(var(--surface-2))' }}
+                    >
+                      <span className='text-[10px] uppercase tracking-widest text-white/70'>
+                        {heroBook.category}
+                      </span>
+                      <div className='text-white'>
+                        <p className='font-serif text-2xl font-bold leading-tight'>{heroBook.title}</p>
+                        <p className='mt-1 text-xs text-white/80'>{heroBook.author}</p>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -311,50 +302,47 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                 </div>
               ) : (
                 <section className='grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4'>
-                  {filteredBooks.map((book) => (
-                    <BookCard key={book.id} book={book} />
+                  {filteredBooks.map((book, i) => (
+                    <div key={book.id} className={i === 0 ? 'col-span-2' : ''}>
+                      <BookCard book={book} featured={i === 0} />
+                    </div>
                   ))}
                 </section>
               )}
             </div>
 
             <aside className='min-w-0'>
-              <div className='rounded-xl2 border border-ink-line bg-ink-surface p-4 xl:sticky xl:top-20'>
+              <div className='xl:sticky xl:top-20'>
                 <h2 className='mb-3 flex items-center gap-2 font-serif text-base font-semibold text-mist'>
                   <Flame className='h-4 w-4 text-gold' /> Peringkat Mingguan
                 </h2>
-                <div className='space-y-2'>
+                <ol className='border-t border-ink-line'>
                   {ranked.map((b, i) => (
-                    <Link
-                      key={b.id}
-                      href={`/reader?bookId=${encodeURIComponent(b.id)}`}
-                      className='flex items-center gap-3 rounded-lg p-1.5 transition hover:bg-ink-elevated'
-                    >
-                      <span className='w-5 shrink-0 text-center font-serif text-sm font-bold text-gold/80'>
-                        {i + 1}
-                      </span>
-                      <div
-                        className='h-12 w-9 shrink-0 overflow-hidden rounded border border-ink-line'
-                        style={{
-                          background: b.coverImage
-                            ? `url(${b.coverImage}) center/cover no-repeat`
-                            : b.coverGradient || b.coverColor || '#EDE4D2',
-                        }}
-                      />
-                      <div className='min-w-0'>
-                        <p className='truncate text-xs font-semibold text-mist'>{b.title}</p>
-                        <p className='truncate text-[11px] text-mist-dim'>{b.author}</p>
-                        <p className='truncate text-[10px] text-mist-faint'>
-                          {b.views.toLocaleString('id-ID')} dibaca · {b.likes} suka
-                        </p>
-                      </div>
-                    </Link>
+                    <li key={b.id} className='border-b border-dotted border-ink-line'>
+                      <Link
+                        href={`/reader?bookId=${encodeURIComponent(b.id)}`}
+                        className='group flex items-baseline gap-3 py-2.5'
+                      >
+                        <span className='w-7 shrink-0 font-serif text-2xl font-bold leading-none text-mist-faint'>
+                          {i + 1}
+                        </span>
+                        <span className='min-w-0 flex-1'>
+                          <span className='block truncate font-serif text-sm font-medium text-mist transition-colors group-hover:text-gold'>
+                            {b.title}
+                          </span>
+                          <span className='block truncate text-[11px] text-mist-dim'>{b.author}</span>
+                        </span>
+                        <span className='shrink-0 text-[11px] text-mist-faint'>
+                          {b.views.toLocaleString('id-ID')}
+                        </span>
+                      </Link>
+                    </li>
                   ))}
-                  {ranked.length === 0 && (
-                    <p className='text-xs text-mist-dim'>Belum ada karya terbit.</p>
-                  )}
-                </div>
-                <div className='mt-4 border-t border-ink-line pt-3 text-[11px] text-mist-dim'>
+                </ol>
+                {ranked.length === 0 && (
+                  <p className='text-xs text-mist-dim'>Belum ada karya terbit.</p>
+                )}
+                <div className='mt-4 text-[11px] text-mist-faint'>
                   {published.length} Karya Terbit · {totalViews.toLocaleString('id-ID')} Total Dibaca
                 </div>
               </div>

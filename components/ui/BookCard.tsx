@@ -9,6 +9,7 @@ import type { Book } from '@/lib/types';
 
 interface BookCardProps {
   book: Book;
+  featured?: boolean;
 }
 
 const COVER_TONES = [
@@ -27,7 +28,7 @@ function toneForTitle(title: string) {
   return COVER_TONES[h % COVER_TONES.length];
 }
 
-export function BookCard({ book }: BookCardProps) {
+export function BookCard({ book, featured = false }: BookCardProps) {
   const {
     user,
     profile,
@@ -80,8 +81,8 @@ export function BookCard({ book }: BookCardProps) {
   const tone = toneForTitle(book.title);
 
   return (
-    <article className='group flex flex-col'>
-      <div className='relative mb-3 aspect-[2/3] w-full overflow-hidden rounded-[3px]'>
+    <article className={featured ? 'group flex flex-col gap-4 sm:flex-row' : 'group flex flex-col'}>
+      <div className={featured ? 'relative aspect-[2/3] w-full shrink-0 overflow-hidden rounded-[3px] sm:w-36' : 'relative mb-3 aspect-[2/3] w-full overflow-hidden rounded-[3px]'}>
         {book.coverImage ? (
           <img src={book.coverImage} alt={book.title} className='h-full w-full object-cover' />
         ) : (
@@ -122,11 +123,14 @@ export function BookCard({ book }: BookCardProps) {
         </div>
       </div>
 
-      <div className='flex flex-1 flex-col'>
+      <div className={featured ? 'flex flex-1 flex-col justify-center' : 'flex flex-1 flex-col'}>
         <h3 className='line-clamp-1 font-serif text-[15px] font-semibold text-mist transition-colors group-hover:text-gold'>
           {book.title}
         </h3>
         <p className='mt-0.5 text-xs text-mist-dim'>oleh {book.author}</p>
+        {featured ? (
+          <p className='mt-2 line-clamp-2 text-xs leading-relaxed text-mist-dim'>{book.synopsis}</p>
+        ) : null}
 
         <div className='mt-2 flex items-center gap-3 border-t border-ink-line pt-2 text-[11px] text-mist-faint'>
           <span className='inline-flex items-center gap-1'>
