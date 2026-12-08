@@ -2,7 +2,12 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Flame, Plus, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import {
+  MetronicFlame,
+  MetronicSparkles,
+  MetronicTrophy,
+} from '@/components/ui/MetronicIcons';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { BookCard } from '@/components/ui/BookCard';
@@ -132,9 +137,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                   className='absolute inset-0'
                   style={{
                     background:
-                      heroBook.coverGradient ||
-                      heroBook.coverColor ||
-                      'linear-gradient(135deg,#1E2A42,#0E1524)',
+                      heroBook.coverColor || '#161F30',
                   }}
                 />
                 <video
@@ -148,7 +151,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                 >
                   <source src='/video_cb85a72d23b7.mp4' type='video/mp4' />
                 </video>
-                <div className='absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/60 to-transparent' />
+                <div className='absolute inset-0 bg-[#0E1524]/70' />
               </div>
               <div className='pointer-events-none absolute bottom-0 right-0 hidden h-[116%] w-[52%] sm:block'>
                 <img
@@ -162,7 +165,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
               </div>
               <div className='relative flex flex-col gap-4 p-6 sm:p-10 lg:max-w-xl'>
                 <span className='inline-flex w-fit items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-[11px] font-medium text-gold'>
-                  <Sparkles className='h-3.5 w-3.5' /> Karya Unggulan
+                  <MetronicSparkles className='h-3.5 w-3.5' /> Karya Unggulan
                 </span>
                 <h1 className='font-serif text-3xl font-bold leading-tight text-mist sm:text-4xl'>
                   {heroBook.title}
@@ -217,7 +220,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
               <section className='mb-8'>
                 <div className='mb-3 flex items-center justify-between'>
                   <h2 className='flex items-center gap-2 font-serif text-lg font-semibold text-mist'>
-                    <Flame className='h-4 w-4 text-gold' /> Rilis Terbaru
+                    <MetronicFlame className='h-4 w-4 text-gold' /> Rilis Terbaru
                   </h2>
                   <div className='flex items-center gap-1.5'>
                     <button
@@ -321,7 +324,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
             <aside className='min-w-0'>
               <div className='rounded-xl2 border border-ink-line bg-ink-surface p-4 xl:sticky xl:top-20'>
                 <h2 className='mb-3 flex items-center gap-2 font-serif text-base font-semibold text-mist'>
-                  <Flame className='h-4 w-4 text-gold' /> Peringkat Mingguan
+                  <MetronicTrophy className='h-4 w-4 text-gold' /> Peringkat Mingguan
                 </h2>
                 <div className='space-y-2'>
                   {ranked.map((b, i) => (
@@ -338,7 +341,7 @@ export function DashboardShell({ initialBooks = [] }: DashboardShellProps) {
                         style={{
                           background: b.coverImage
                             ? `url(${b.coverImage}) center/cover no-repeat`
-                            : b.coverGradient || b.coverColor || '#1E2A42',
+                            : b.coverColor || '#1E2A42',
                         }}
                       />
                       <div className='min-w-0'>

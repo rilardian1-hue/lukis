@@ -2,7 +2,12 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Coins, Menu, Search, Sparkles } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
+import {
+  MetronicBell,
+  MetronicCoins,
+  MetronicSparkles,
+} from '@/components/ui/MetronicIcons';
 import { useKertasLoka } from '@/components/providers/KertasLokaProvider';
 import { CHANGELOG_RELEASES, GENRE_OPTIONS, getActiveChangelogInfo } from '@/lib/store';
 
@@ -97,7 +102,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
           className='hidden items-center gap-1.5 rounded-full border border-ink-line bg-ink px-2.5 py-1 text-xs text-gold sm:flex'
           title='Koin Penulis'
         >
-          <Coins className='h-3.5 w-3.5' />
+          <MetronicCoins className='h-4 w-4' />
           <span className='font-medium'>{profile.coins}</span>
         </div>
 
@@ -107,7 +112,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
           className='relative inline-flex items-center gap-1.5 rounded-full border border-ink-line bg-ink px-2.5 py-1.5 text-xs text-mist hover:border-gold/40 hover:text-gold'
           title='Lihat Update Terbaru'
         >
-          <Sparkles className='h-3.5 w-3.5 text-gold' />
+          <MetronicSparkles className='h-4 w-4 text-gold' />
           <span className='hidden md:inline'>Update</span>
           {activeReleases.length > 0 && <span className='h-2 w-2 rounded-full bg-gold' />}
         </button>
@@ -121,7 +126,7 @@ export function Topbar({ onOpenMenu, breadcrumb = 'Dashboard' }: TopbarProps) {
           className='relative rounded-full p-2 text-mist-dim hover:bg-white/5 hover:text-mist'
           aria-label='Notifikasi'
         >
-          <Bell className='h-4 w-4' />
+          <MetronicBell className='h-4 w-4' />
           {unreadCount > 0 && (
             <span className='absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-gold' />
           )}

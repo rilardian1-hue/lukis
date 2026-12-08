@@ -5,13 +5,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Award,
-  BookOpen,
   BookText,
   Bookmark,
   Brush,
   CalendarDays,
   ChevronDown,
-  Compass,
   Database,
   Edit3,
   Feather,
@@ -19,19 +17,23 @@ import {
   FolderOpen,
   Globe2,
   Image as ImageIcon,
-  Library,
   LogIn,
   LogOut,
   Palette,
   PanelsTopLeft,
-  PenTool,
   Plus,
-  Settings,
   SlidersHorizontal,
-  Sparkles,
   UserCircle2,
   X,
 } from 'lucide-react';
+import {
+  MetronicBookOpen,
+  MetronicCompass,
+  MetronicLibrary,
+  MetronicPen,
+  MetronicSettings,
+  MetronicSparkles,
+} from '@/components/ui/MetronicIcons';
 import {
   useKertasLoka,
   type DashboardTab,
@@ -141,7 +143,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 : 'text-mist-dim hover:bg-white/5 hover:text-mist'
             }`}
           >
-            <Compass className='h-4 w-4 shrink-0' />
+            <MetronicCompass className='h-4 w-4 shrink-0' />
             <span>Halaman Utama</span>
           </Link>
 
@@ -154,7 +156,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 : 'text-mist-dim hover:bg-white/5 hover:text-mist'
             }`}
           >
-            <Sparkles className='h-4 w-4 shrink-0' />
+            <MetronicSparkles className='h-4 w-4 shrink-0' />
             <span>Welcome Studio</span>
           </Link>
 
@@ -165,7 +167,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-white/5'
             >
               <span className='flex items-center gap-3'>
-                <Library className='h-4 w-4 shrink-0 text-gold' />
+                <MetronicLibrary className='h-4 w-4 shrink-0 text-gold' />
                 <span>Karya &amp; Buku</span>
               </span>
               <ChevronDown
@@ -211,7 +213,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-white/5'
             >
               <span className='flex items-center gap-3'>
-                <PenTool className='h-4 w-4 shrink-0 text-gold' />
+                <MetronicPen className='h-4 w-4 shrink-0 text-gold' />
                 <span>Studio Penulisan</span>
               </span>
               <ChevronDown
@@ -259,7 +261,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 : 'text-mist-dim hover:bg-white/5 hover:text-mist'
             }`}
           >
-            <BookOpen className='h-4 w-4 shrink-0' />
+            <MetronicBookOpen className='h-4 w-4 shrink-0' />
             <span>Mode Baca 3D</span>
           </Link>
 
@@ -270,7 +272,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               className='flex w-full items-center justify-between rounded-lg px-3 py-2 text-mist-dim transition hover:bg-white/5'
             >
               <span className='flex items-center gap-3'>
-                <Settings className='h-4 w-4 shrink-0 text-gold' />
+                <MetronicSettings className='h-4 w-4 shrink-0 text-gold' />
                 <span>Alat &amp; Pengaturan</span>
               </span>
               <ChevronDown
@@ -371,7 +373,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   title='Pengaturan Akun, Profil & Jadwal'
                   className='rounded-md p-1.5 text-mist-dim hover:bg-white/5 hover:text-gold'
                 >
-                  <Settings className='h-4 w-4' />
+                  <MetronicSettings className='h-4 w-4' />
                 </Link>
                 <button
                   type='button'
@@ -399,7 +401,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 title='Pengaturan & Pusat Penulis'
                 className='rounded-lg border border-ink-line bg-ink p-2.5 text-mist-dim transition hover:border-gold/40 hover:text-gold'
               >
-                <Settings className='h-4 w-4' />
+                <MetronicSettings className='h-4 w-4' />
               </Link>
             </div>
           )}

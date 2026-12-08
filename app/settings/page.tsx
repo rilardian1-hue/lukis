@@ -209,7 +209,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-lg border border-gold/30 bg-gradient-to-br from-[#231b13] to-[#161F30] p-5">
+              <div className="flex flex-col justify-between rounded-lg border border-gold/30 bg-[#161F30] p-5">
                 <div>
                   <span className="inline-block rounded bg-gold/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold">
                     Kartu Penulis · {levelInfo.level}

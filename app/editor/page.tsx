@@ -706,11 +706,10 @@ export default function EditorPage() {
               type="button"
               onClick={handlePublishToggle}
               disabled={publishing}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
-                book.published
+              className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${book.published
                   ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
                   : 'bg-gold text-ink hover:bg-gold'
-              }`}
+                }`}
             >
               {book.published ? (
                 <>
@@ -744,11 +743,10 @@ export default function EditorPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setActiveTab(t.id as EditorTab)}
-                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3 text-xs font-medium transition ${
-                    active
+                  className={`inline-flex items-center gap-2 whitespace-nowrap border-b-2 py-3 text-xs font-medium transition ${active
                       ? 'border-gold text-gold'
                       : 'border-transparent text-mist-dim hover:text-mist'
-                  }`}
+                    }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
                   {t.label}
@@ -804,11 +802,10 @@ export default function EditorPage() {
                       key={p.id}
                       type="button"
                       onClick={() => setActivePageIndex(idx)}
-                      className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition ${
-                        active
+                      className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs transition ${active
                           ? 'border border-gold/40 bg-gold/10 text-gold-soft'
                           : 'border border-transparent bg-[#0E1524] text-mist-dim hover:bg-white/5'
-                      }`}
+                        }`}
                     >
                       <div className="min-w-0">
                         <span className="mr-1.5 text-[10px] font-semibold text-mist-faint">
@@ -1105,9 +1102,8 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => setNoteOpen((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${
-                  noteOpen ? 'bg-gold/20 text-gold-soft' : 'text-mist-dim hover:bg-white/10'
-                }`}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${noteOpen ? 'bg-gold/20 text-gold-soft' : 'text-mist-dim hover:bg-white/10'
+                  }`}
                 title="Catatan Pinggir Penulis (Author Note)"
               >
                 <StickyNote className="h-3.5 w-3.5" />
@@ -1116,11 +1112,10 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => updateSettings({ typewriterSound: !settings.typewriterSound })}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${
-                  settings.typewriterSound
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] ${settings.typewriterSound
                     ? 'bg-gold/20 text-gold-soft'
                     : 'text-mist-dim hover:bg-white/10'
-                }`}
+                  }`}
                 title="Efek Suara Mesin Tik"
               >
                 <Keyboard className="h-3.5 w-3.5" />
@@ -1128,11 +1123,10 @@ export default function EditorPage() {
               <button
                 type="button"
                 onClick={() => setAutoPaginate((v) => !v)}
-                className={`ml-auto rounded border px-2 py-1 text-[11px] transition ${
-                  autoPaginate
+                className={`ml-auto rounded border px-2 py-1 text-[11px] transition ${autoPaginate
                     ? 'border-gold/40 bg-gold/15 text-gold-soft'
                     : 'border-white/10 text-mist-dim hover:bg-white/5'
-                }`}
+                  }`}
                 title="Otomatis buat & pindah ke halaman berikutnya jika melebihi 22 baris"
               >
                 Auto Lanjut: {autoPaginate ? 'Aktif' : 'Manual'}
@@ -1238,11 +1232,10 @@ export default function EditorPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => updateBook({ ...book, paperBg: opt.id })}
-                  className={`rounded-md border p-3 text-left text-xs transition ${
-                    book.paperBg === opt.id
+                  className={`rounded-md border p-3 text-left text-xs transition ${book.paperBg === opt.id
                       ? 'border-gold ring-1 ring-gold/40'
                       : 'border-white/10 hover:border-white/25'
-                  }`}
+                    }`}
                   style={{ backgroundColor: opt.bg, color: opt.text }}
                 >
                   <p className="font-medium">{opt.label}</p>
@@ -1261,11 +1254,10 @@ export default function EditorPage() {
                   key={opt.id}
                   type="button"
                   onClick={() => updateBook({ ...book, paperLines: opt.id })}
-                  className={`rounded-md border px-3.5 py-2 text-xs font-medium transition ${
-                    book.paperLines === opt.id
+                  className={`rounded-md border px-3.5 py-2 text-xs font-medium transition ${book.paperLines === opt.id
                       ? 'border-gold bg-gold/15 text-gold'
                       : 'border-white/10 bg-[#0E1524] text-mist-dim hover:bg-white/5'
-                  }`}
+                    }`}
                 >
                   {opt.label}
                 </button>
@@ -1327,11 +1319,10 @@ export default function EditorPage() {
                       key={lh}
                       type="button"
                       onClick={() => updateBook({ ...book, lineHeight: lh })}
-                      className={`rounded border px-3 py-1.5 text-xs ${
-                        (book.lineHeight || 1.75) === lh
+                      className={`rounded border px-3 py-1.5 text-xs ${(book.lineHeight || 1.75) === lh
                           ? 'border-gold bg-gold/15 text-gold'
                           : 'border-white/10 bg-[#0E1524] text-mist-dim'
-                      }`}
+                        }`}
                     >
                       {lh}x
                     </button>
@@ -1516,11 +1507,10 @@ export default function EditorPage() {
                         coverImage: undefined,
                       })
                     }
-                    className={`h-9 w-12 rounded-md border ${
-                      book.coverGradient === g.css && !book.coverImage
+                    className={`h-9 w-12 rounded-md border ${book.coverGradient === g.css && !book.coverImage
                         ? 'border-gold ring-2 ring-gold/40'
                         : 'border-white/15'
-                    }`}
+                      }`}
                     style={{ background: g.css }}
                     title={g.label}
                   />

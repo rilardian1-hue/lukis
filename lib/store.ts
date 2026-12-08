@@ -173,12 +173,12 @@ export const PAPER_LINE_OPTIONS = [
 ] as const;
 
 export const COVER_GRADIENTS = [
-  { id: 'amber', label: 'Emas Klasik', css: 'linear-gradient(135deg, #78350f 0%, #d97706 100%)', hex: '#92400e' },
-  { id: 'ocean', label: 'Biru Samudra', css: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)', hex: '#1e3a8a' },
-  { id: 'emerald', label: 'Zamrud Hutan', css: 'linear-gradient(135deg, #064e3b 0%, #059669 100%)', hex: '#065f46' },
-  { id: 'crimson', label: 'Merah Marun', css: 'linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)', hex: '#7f1d1d' },
-  { id: 'noir', label: 'Hitam Monokrom', css: 'linear-gradient(135deg, #18181b 0%, #3f3f46 100%)', hex: '#27272a' },
-  { id: 'violet', label: 'Ungu Senja', css: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)', hex: '#5b21b6' },
+  { id: 'amber', label: 'Emas Klasik', css: '#8A5A2B', hex: '#8A5A2B' },
+  { id: 'ocean', label: 'Biru Samudra', css: '#1E3A5F', hex: '#1E3A5F' },
+  { id: 'emerald', label: 'Zamrud Hutan', css: '#1B4D3E', hex: '#1B4D3E' },
+  { id: 'crimson', label: 'Merah Marun', css: '#6E2525', hex: '#6E2525' },
+  { id: 'noir', label: 'Hitam Monokrom', css: '#1F2430', hex: '#1F2430' },
+  { id: 'violet', label: 'Ungu Senja', css: '#3B2D54', hex: '#3B2D54' },
 ] as const;
 
 export const GENRE_OPTIONS = [

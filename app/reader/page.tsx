@@ -490,7 +490,7 @@ export default function ReaderPage() {
           style={{
             background: slot.coverImage
               ? `url(${slot.coverImage}) center/cover no-repeat`
-              : slot.coverGradient || slot.coverColor || '#292524',
+              : slot.coverColor || '#1E2A42',
           }}
         >
           <span className="inline-block w-fit rounded bg-black/45 px-2.5 py-1 text-[10px] font-medium uppercase tracking-widest backdrop-blur-sm">
